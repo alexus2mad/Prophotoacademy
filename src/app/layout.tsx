@@ -4,6 +4,8 @@ import localFont from 'next/font/local';
 import { draftMode } from 'next/headers';
 import { PreviewBanner } from '@/components/organisms/PreviewBanner/PreviewBanner';
 import { PhotographyMotion } from '@/components/behaviors/PhotographyMotion/PhotographyMotion';
+import { MetaPixelPageView } from '@/components/behaviors/MetaPixelPageView/MetaPixelPageView';
+import { metaPixelEnabled, metaPixelNoscriptUrl, metaPixelScript } from '@/lib/meta-pixel';
 import { socialMetadata } from '@/lib/social-images/metadata';
 import { siteUrl } from '@/lib/seo/urls';
 import './design-system.css';
@@ -50,19 +52,37 @@ export const metadata: Metadata = {
 };
 export default async function RootLayout({ children }: LayoutProps) {
   const preview = (await draftMode()).isEnabled;
+  const pixel = metaPixelEnabled();
   return (
     <html
       lang="uk"
       data-scroll-behavior="smooth"
       className={`${manrope.variable} ${kyiv.variable}`}
     >
+      {pixel && (
+        <head>
+          <script id="meta-pixel" dangerouslySetInnerHTML={{ __html: metaPixelScript }} />
+        </head>
+      )}
       <body>
+        {pixel && (
+          <noscript>
+            <img
+              height="1"
+              width="1"
+              style={{ display: 'none' }}
+              alt=""
+              src={metaPixelNoscriptUrl}
+            />
+          </noscript>
+        )}
         <a className="skip-link" href="#main">
           Перейти до вмісту
         </a>
         {preview && <PreviewBanner />}
         {children}
         <PhotographyMotion />
+        {pixel && <MetaPixelPageView />}
       </body>
     </html>
   );

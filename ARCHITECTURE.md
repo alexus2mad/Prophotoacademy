@@ -14,7 +14,7 @@ ProPhoto uses Atomic Design for its presentation layer. Business rules, content 
 
 An organism may compose another organism. Dependencies may point to the same or a lower UI layer; they must not point upward or form runtime cycles. A lower component must not borrow an upper component's props type. Use a domain contract or move the shared contract to the lowest appropriate owner.
 
-`src/components/behaviors` contains cross-cutting, nonvisual controllers for photography motion, editorial reveals and consented measurement. They are deliberately outside the visual hierarchy. They return no visual markup and keep React behavior in their own hooks.
+`src/components/behaviors` contains cross-cutting, nonvisual controllers for photography motion, editorial reveals and consented measurement. They are deliberately outside the visual hierarchy. They return no visual markup and keep React behavior in their own hooks. Google Analytics loads only after opt-in. The Meta Pixel is an owner-approved exception: the root layout puts its base code in `<head>` only when `NEXT_PUBLIC_SITE_URL` is the production Academy host (`src/lib/meta-pixel.ts`), and `MetaPixelPageView` records later client-side page views.
 
 Horizontal browsing rails retain native touch, trackpad and keyboard scrolling. The opt-in `HorizontalRail` controller adds primary-mouse dragging only when content overflows, distinguishes dragging from clicking and preserves card actions. The partner strip drives autoplay through that same native scroll position; do not combine a transformed marquee with manual scrolling. Pause autoplay during interaction, offscreen/hidden states and reduced motion, and resume from the visitor's position.
 
