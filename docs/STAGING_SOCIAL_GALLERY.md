@@ -1,6 +1,6 @@
 # Staging social-image gallery
 
-The public review gallery is available at
+The review gallery is available from the owner's allowlisted network at
 `https://staging.prophotoacademy.com.ua/social-previews/`. Each published review
 shows the wide and square JPEGs from its source manifest, with original-file
 downloads. It is a static review artifact, independent of the staging Next.js
@@ -8,8 +8,8 @@ release. It does not publish the gallery on production or add site navigation.
 
 Only existing public artwork is included. Account, lesson and administration
 cards are generic brand illustrations, not screenshots or customer records.
-`noindex` discourages search indexing; it is **not access control**. Anyone with
-the URL can view and download the artwork.
+The [staging visitor routing policy](HOSTING.md#staging-visitor-routing) governs
+gallery access. The allowed gallery response carries `noindex`.
 
 ## Recreate and verify
 
@@ -159,7 +159,7 @@ The journal directory is root-owned `0700`; none of it is served by Nginx.
 3. When adding or changing locations, run `nginx -t` before reloading. On syntax
    failure restore the saved configuration; never reload an invalid configuration.
    Replacing HTML alone needs no reload or application restart.
-4. Fetch both exact gallery URLs anonymously. Verify status 200, the headers above,
+4. Fetch both exact gallery URLs from the allowlisted network. Verify status 200, the headers above,
    the complete response SHA-256, one section per manifest entry and two images per section. Check a nonexistent
    child path returning 404. Open the HTTPS gallery
    on desktop/mobile and verify the download action.

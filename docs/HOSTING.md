@@ -70,6 +70,29 @@ Staging uses its own invitation credential. No production credentials were added
 to staging. The exact legacy staging WayForPay callback path continues to route
 to production, preserving already-issued payment callbacks.
 
+### Staging visitor routing
+
+Staging page requests from other networks receive a 301 to the same production
+HTTPS path and query. The redirect carries `Cache-Control: private, no-store`.
+The owner's exact current public IP keeps staging access. The root-owned
+`/etc/nginx/prophotoacademy/staging-owner.conf` holds the address as a single
+`ADDRESS/PREFIX 1;` entry. Use `/32` for IPv4 or `/128` for IPv6. Update that file
+when the owner's public source address changes, run `sudo nginx -t`, reload
+nginx and verify both paths. Create the include before restoring the nginx
+template to a new host.
+
+The health route, HTTP certificate challenge and historical payment callback
+retain their operational routing. Other non-owner write methods receive HTTP 403.
+Verify staging application pages and downloads from the allowlisted network.
+Use both public hostnames' health endpoints for server-side service checks.
+
+The 2 December 2026 redirect used a graceful nginx reload and retained the prior
+configuration under `/var/backups/prophoto-staging-redirect-yf0ma2ud/`. For an
+immediate rollback, check that the running configuration matches the release,
+restore that backup, run `sudo nginx -t`, then reload nginx. After subsequent
+nginx changes, remove only the staging visitor routing rules from the current
+configuration and test before reloading.
+
 ## Deployment procedure
 
 Deployment is manual over SSH. At migration, GitHub has no server-deployment
@@ -119,7 +142,8 @@ curl --fail https://staging.prophotoacademy.com.ua/api/health
 
 The staging TLS server serves `/skills/prophoto-editor/` from
 `/var/www/prophoto-editor-skill/`. The installation page, npm tarball and ZIP
-are public. Editor access still uses the existing administrator login.
+are reachable from the allowlisted owner network. Editor access uses the
+administrator login.
 
 1. Bump the package version for changes to the installer or its payload. Build
    with `pnpm skill:pack` and run `python -B scripts/editor-skill/test_build.py`.
@@ -130,7 +154,8 @@ are public. Editor access still uses the existing administrator login.
    with write access to the distribution directory.
 3. Run the publisher again with the same two arguments and `--verify-and-prune`.
    It checks the public HTTPS bytes before retaining the current portal and
-   one previous verified release. From a clean user profile, run the exact
+   one previous verified release. The HTTPS check needs the allowlisted network.
+   From a clean user profile on that network, run the exact
    command printed on the installation page and confirm that each agent receives
    the canonical skill. The npm archive for an issued version remains available
    when the installation page advances.
