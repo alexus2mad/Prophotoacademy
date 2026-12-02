@@ -109,9 +109,15 @@ export function CheckoutForm(props: CheckoutFormProps) {
           {error}
         </p>
       )}
+      {mode === 'mock' && (
+        <p id="checkout-mock-notice" className="mock-notice">
+          Тестовий режим. Кошти не списуються. Доступ до навчання не надається.
+        </p>
+      )}
       <Button
         type="submit"
         className="button button-wide"
+        aria-describedby={mode === 'mock' ? 'checkout-mock-notice' : undefined}
         disabled={state === 'sending' || state === 'paying'}
       >
         {state === 'sending'
@@ -120,13 +126,8 @@ export function CheckoutForm(props: CheckoutFormProps) {
             ? 'Відкрито вікно оплати…'
             : mode === 'disabled'
               ? 'Отримати доступ без оплати'
-              : mode === 'mock'
-                ? 'Перевірити оформлення'
-                : 'Перейти до оплати'}
+              : 'Перейти до оплати'}
       </Button>
-      {mode === 'mock' && (
-        <p className="mock-notice">Демонстрація оформлення. Оплати й доступу до навчання немає.</p>
-      )}
     </form>
   );
 }

@@ -13,6 +13,7 @@ import NotFound from '../src/app/not-found';
 import { StudentOverview } from '../src/components/organisms/StudentOverview/StudentOverview';
 import { OrderStatus } from '../src/components/organisms/OrderStatus/OrderStatus';
 import { InquiryDialog } from '../src/components/organisms/InquiryDialog/InquiryDialog';
+import { CheckoutForm } from '../src/components/organisms/CheckoutForm/CheckoutForm';
 import { ReviewUnavailableTemplate } from '../src/components/templates/ReviewUnavailableTemplate/ReviewUnavailableTemplate';
 
 const navigation = vi.hoisted(() => ({ path: '/missing' }));
@@ -51,6 +52,34 @@ beforeEach(() => {
   vi.mocked(getContent).mockResolvedValue(content);
 });
 afterEach(() => vi.unstubAllEnvs());
+
+it.each([
+  ['mock', 'Перейти до оплати'],
+  ['wayforpay', 'Перейти до оплати'],
+  ['disabled', 'Отримати доступ без оплати'],
+] as const)(
+  'labels the %s checkout action and explains mock payment before submission',
+  (mode, label) => {
+    const $ = load(
+      renderToStaticMarkup(
+        createElement(CheckoutForm, {
+          mode,
+          offeringId: 'synthetic-offer',
+          packageId: 'synthetic-package',
+        }),
+      ),
+    );
+    const submit = $('form button[type="submit"]');
+    expect(submit.text()).toBe(label);
+    if (mode === 'mock') {
+      const notice = submit.prev();
+      expect(notice.attr('id')).toBe(submit.attr('aria-describedby'));
+      expect(notice.text()).toContain('Тестовий режим. Кошти не списуються.');
+    } else {
+      expect($('#checkout-mock-notice')).toHaveLength(0);
+    }
+  },
+);
 
 describe.each([
   ['studio', '/academy'],
