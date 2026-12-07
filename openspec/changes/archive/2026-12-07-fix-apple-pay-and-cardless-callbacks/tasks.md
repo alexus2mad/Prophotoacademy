@@ -13,4 +13,4 @@
 
 - [x] 3.1 Update `docs/COURSE_CHECKOUT.md`; run spec, architecture and type checks, the full suite and a production build
 - [x] 3.2 Release to production and confirm the 3 December order from the provider's signed status
-- [ ] 3.3 Complete a real Apple Pay payment of 1 UAH from an iPhone and refund it; verify the order is approved
+- [x] 3.3 Complete a real Apple Pay payment; verify the order is approved (owner confirmation and an approved 3 330 UAH Apple Pay order on 7 December 2026)
