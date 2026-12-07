@@ -12,6 +12,7 @@ import { POST as browserReturn } from '../src/app/api/payments/wayforpay/return/
 import { POST as simulatePayment } from '../src/app/api/payments/mock/route';
 import { GET as orderStatus } from '../src/app/api/orders/status/route';
 import { savePromoCode, discountedAmount, deletePromoCode } from '../src/lib/commerce/promo';
+import { promoPrograms } from '../src/lib/commerce/promo-programs';
 import { resolvePurchase, testProduct } from '../src/lib/checkout';
 import { createOrder } from '../src/lib/commerce/orders';
 import { enrollmentOptions } from '../src/lib/commerce/catalog';
@@ -370,7 +371,6 @@ describe('ticket and service products', () => {
     ])
       expect((await submitWorkshop(workshopPayload(fields))).status).toBe(400);
     expect((await submitWorkshop(workshopPayload({ packageId: 'other' }))).status).toBe(404);
-    expect((await submitWorkshop(workshopPayload({ promoCode: 'ACADEMY' }))).status).toBe(422);
     publishedWorkshop.active = false;
     expect((await submitWorkshop(workshopPayload())).status).toBe(409);
     expect((await pg.query('SELECT id FROM academy.orders')).rows).toHaveLength(0);
@@ -550,9 +550,12 @@ describe('ticket and service products', () => {
   ] as const)(
     'delivers %s / %s through the existing Make notification contract with stable retries',
     async (offeringId, packageId, type, amount) => {
-      // Synthetic timing keeps this provider-contract test independent of event expiry.
+      // A synthetic sale keeps this provider-contract test independent of the finished event.
       if (type === 'ticket')
-        content.offerings.find((offering) => offering.id === offeringId)!.startDate = '2099-11-22';
+        Object.assign(content.offerings.find((offering) => offering.id === offeringId)!, {
+          startDate: '2099-11-22',
+          availability: 'open',
+        });
       vi.stubEnv('MAKE_WEBHOOK_URL', 'https://make.example.test/payment-notices');
       vi.stubEnv('RESEND_API_KEY', 'synthetic-email-key');
       vi.stubEnv('EMAIL_FROM', 'Academy <test@example.test>');
@@ -773,6 +776,50 @@ describe('promo codes', () => {
     expect((await pg.query("SELECT action FROM academy.audit WHERE target='LAB10'")).rows).toEqual([
       { action: 'promo.create' },
     ]);
+  });
+  it('discounts a workshop ticket with a code limited to that workshop', async () => {
+    const programs = promoPrograms(content);
+    expect(programs).toContainEqual({ id: flash.program.id, title: flash.program.title });
+    const ids = programs.map(({ id }) => id);
+    await savePromoCode(promo('FLASH10', { programIds: [flash.program.id] }), admin, ids);
+    await savePromoCode(promo('COURSE', { programIds: ['program-visual'] }), admin, ids);
+    const quote = (promoCode: string) =>
+      promoPreview(
+        post('/api/checkout/promo', {
+          offeringId: flash.offering.id,
+          packageId: flashPackage.id,
+          promoCode,
+        }),
+      );
+    const amount = discountedAmount(flashPackage.price, 10);
+    expect(await (await quote('flash10')).json()).toEqual({
+      code: 'FLASH10',
+      percent: 10,
+      amount,
+      listAmount: flashPackage.price,
+    });
+    for (const code of ['COURSE', 'NOPE']) {
+      expect((await quote(code)).status).toBe(422);
+      const rejected = await submitWorkshop(workshopPayload({ promoCode: code }));
+      expect(rejected.status).toBe(422);
+      expect((await rejected.json()).fieldErrors.promoCode).toBeTruthy();
+    }
+    expect((await pg.query('SELECT id FROM academy.orders')).rows).toHaveLength(0);
+    const body = await (await submitWorkshop(workshopPayload({ promoCode: 'flash10' }))).json();
+    expect(body.fields.amount).toBe(amount);
+    expect(await order()).toMatchObject({
+      amount,
+      listAmount: flashPackage.price,
+      promoCode: 'FLASH10',
+      discountPercent: 10,
+    });
+    const paid = await callback(
+      post('/api/payments/wayforpay/callback', providerCallback(body.orderId, amount)),
+    );
+    expect(paid.status).toBe(200);
+    expect((await order()).status).toBe('approved');
+    publishedWorkshop.active = false;
+    expect((await quote('flash10')).status).toBe(409);
   });
   it('rejects unknown, inactive, expired, future and out-of-scope codes with a field error', async () => {
     await savePromoCode(promo('OFF', { active: false }), admin, lab);

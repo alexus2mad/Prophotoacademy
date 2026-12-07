@@ -4,6 +4,7 @@ import { createCourse } from '@/lib/learning/authoring';
 import { createMediaUpload, finishMediaUpload } from '@/lib/learning/media';
 import { saveLiveSession } from '@/lib/learning/live';
 import { deletePromoCode, savePromoCode } from '@/lib/commerce/promo';
+import { promoPrograms } from '@/lib/commerce/promo-programs';
 import { manageAccess } from '@/lib/admin/access';
 import { resendInvitation } from '@/lib/admin/invitations';
 import { deliverSoon } from '@/lib/notifications/delivery';
@@ -53,13 +54,14 @@ export async function POST(request: Request, { params }: ActionRouteProps) {
         .parse(input);
       await recordAttendance(value.sessionId, value.userIds, user.id, value.attended);
       result = { ok: true };
-    } else if (action === 'promo-codes')
+    } else if (action === 'promo-codes') {
+      const content = await getContent();
       result = await savePromoCode(
         input,
         user.id,
-        (await getContent()).programs.map((p) => p.id),
+        [...content.programs, ...promoPrograms(content)].map((p) => p.id),
       );
-    else if (action === 'uploads') {
+    } else if (action === 'uploads') {
       const value = z
         .object({
           courseId: z.string(),

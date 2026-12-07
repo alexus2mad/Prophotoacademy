@@ -14,12 +14,9 @@ const event = content.programs.find((program) => program.slug === 'ai-artwork')!
 const eventOffering = findOffering(content, event.id)!;
 const commercial = content.programs.find((program) => program.id === 'program-commercial')!;
 const commercialOffering = findOffering(content, commercial.id)!;
-const enableTimers = vi.useFakeTimers.bind(vi);
-const restoreTimers = vi.useRealTimers.bind(vi);
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  restoreTimers();
 });
 
 describe('owner-confirmed November offers', () => {
@@ -43,31 +40,21 @@ describe('owner-confirmed November offers', () => {
   });
 
   it.each(['mock', 'wayforpay'])(
-    'resolves both ticket formats through the existing %s checkout',
-    (mode) => {
+    'ends AI Artwork ticket sales after the event in %s mode and keeps its page informative',
+    async (mode) => {
       vi.stubEnv('PAYMENT_MODE', mode);
-      for (const pack of eventOffering.packages) {
-        const resolved = resolvePurchase(content, eventOffering.id, pack.id, now);
-        expect(resolved.program.id).toBe(event.id);
-        expect(resolved.pack).toBe(pack);
-        expect(resolved.pack.kind).toBe('product');
-      }
+      expect(eventOffering.availability).toBe('archived');
+      for (const pack of eventOffering.packages)
+        expect(() => resolvePurchase(content, eventOffering.id, pack.id, now)).toThrow();
+      const offer = studioIntensiveOffer(content, await enrollmentOptions(eventOffering));
+      expect(offer.purchaseAvailable).toBe(false);
+      expect(offer.prices.map(({ purchaseUrl, status }) => [purchaseUrl, status])).toEqual([
+        [undefined, 'Продаж завершено'],
+        [undefined, 'Продаж завершено'],
+      ]);
+      expect(programSchedule(event, eventOffering).status).toBe('Подія завершена');
     },
   );
-
-  it('links each mock format to its own checkout and does not promise a confirmed ticket', async () => {
-    enableTimers();
-    vi.setSystemTime(now);
-    vi.stubEnv('PAYMENT_MODE', 'mock');
-    const enrollment = await enrollmentOptions(eventOffering);
-    expect(enrollment.packageIds).toEqual(['ai-artwork-offline', 'ai-artwork-online']);
-    const offer = studioIntensiveOffer(content, enrollment);
-    expect(offer.purchaseNotice).toContain('без оплати й підтвердження участі');
-    expect(offer.prices.map((price) => price.purchaseUrl)).toEqual([
-      '/checkout?offering=offering-ai-artwork-2026-11-22&package=ai-artwork-offline',
-      '/checkout?offering=offering-ai-artwork-2026-11-22&package=ai-artwork-online',
-    ]);
-  });
 
   it('closes the dated event after its day and Content Creator while it stays available in recordings', () => {
     vi.stubEnv('PAYMENT_MODE', 'wayforpay');

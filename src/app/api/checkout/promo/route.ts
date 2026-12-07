@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { getContent } from '@/lib/content';
-import { resolvePurchase } from '@/lib/checkout';
+import { resolveCheckoutPurchase } from '@/lib/checkout';
 import { databasePool, managedDatabase } from '@/lib/database/client';
 import { errorResponse, guardMutation, HttpError, jsonBody, validationError } from '@/lib/http';
 import { paymentMode } from '@/lib/commerce/payment-mode';
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       throw new HttpError(503, 'Промокоди тимчасово недоступні', {
         promoCode: 'Промокоди тимчасово недоступні',
       });
-    const { program, pack } = resolvePurchase(
+    const { program, pack } = await resolveCheckoutPurchase(
       await getContent(),
       parsed.data.offeringId,
       parsed.data.packageId,

@@ -60,12 +60,14 @@ describe('temporary closure of courses other than Content Creator and Food Photo
     expect(canTestEnroll(offering, pack)).toBe(false);
   });
 
-  it('keeps AI Artwork tickets buyable through the real payment mode', () => {
+  it('sells event tickets only through the real payment mode', () => {
     vi.stubEnv('PAYMENT_MODE', 'wayforpay');
-    const offering = content.offerings.find((item) => item.programId === 'program-ai-artwork')!;
+    const event = content.offerings.find((item) => item.programId === 'program-ai-artwork')!;
+    const offering = { ...event, availability: 'open' as const };
+    const onSale = { ...content, offerings: [offering] };
     expect(offering.packages).toHaveLength(2);
     for (const pack of offering.packages) {
-      expect(resolvePurchase(content, offering.id, pack.id, now).pack.kind).toBe('product');
+      expect(resolvePurchase(onSale, offering.id, pack.id, now).pack.kind).toBe('product');
       expect(canTestEnroll(offering, pack)).toBe(false);
     }
   });

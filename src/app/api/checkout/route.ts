@@ -28,12 +28,11 @@ export async function POST(request: Request) {
         promoCode: 'Промокод недійсний',
       });
     const input = parsed.data;
-    const { program, pack, workshop } = await resolveCheckoutPurchase(
+    const { program, pack } = await resolveCheckoutPurchase(
       await getContent(),
       input.offeringId,
       input.packageId,
     );
-    if (workshop && input.promoCode) throw new HttpError(422, 'Промокоди не діють на цей квиток.');
     const fingerprint = hash(JSON.stringify(input));
     const existing = await orderByKey(input.idempotencyKey);
     const mode = paymentMode();
