@@ -6,6 +6,7 @@ import { InstallmentMethods } from '@/components/molecules/InstallmentMethods/In
 import { SiteCopy } from '@/components/atoms/SiteCopy/SiteCopy';
 import { Fragment } from 'react';
 import type { CSSProperties } from 'react';
+import { monthlyInstallment } from '@/lib/commerce/installments';
 import { programSchedule } from '@/lib/program-schedule';
 import type { StudioCreatorHeroProps } from './types';
 import styles from './StudioCreatorHero.module.css';
@@ -20,6 +21,10 @@ export function StudioCreatorHero({
 }: StudioCreatorHeroProps) {
   const { hero, intro, welcomeVideo } = editorial;
   const isFood = program.id === 'program-food';
+  const monthly =
+    showInstallments && presentation.price !== undefined
+      ? monthlyInstallment(offering, presentation.price)
+      : undefined;
   const schedule = programSchedule(program, offering);
   const facts =
     presentation.open && schedule.date ? (
@@ -144,9 +149,14 @@ export function StudioCreatorHero({
           <div data-site-locked="" className={styles.price}>
             <p className="studio-label">Вартість від</p>
             <p>
-              <strong>{new Intl.NumberFormat('uk-UA').format(presentation.price)}</strong>
-              <span>грн</span>
+              <strong>
+                {new Intl.NumberFormat('uk-UA', { useGrouping: 'always' }).format(
+                  monthly?.amount ?? presentation.price,
+                )}
+              </strong>{' '}
+              <span>{monthly ? 'грн на місяць' : 'грн'}</span>
             </p>
+            {monthly && <small>{monthly.condition}</small>}
           </div>
         )}
         {showInstallments && (

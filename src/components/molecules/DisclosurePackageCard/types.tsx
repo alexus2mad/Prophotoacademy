@@ -4,6 +4,7 @@ export type DisclosurePackageCardProps = {
   pack: Package;
   summary: string;
   price: ReactNode;
+  priceNote?: string;
   action: ReactNode;
   benefits: ReactNode;
   installments: ReactNode;

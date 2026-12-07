@@ -376,6 +376,14 @@ export const schemaTypes = [
       }),
       text('duration', 'Duration', true),
       defineField({
+        name: 'installmentMonths',
+        title: 'Installment months',
+        type: 'number',
+        description:
+          'Optional. The Food course page shows package prices as monthly amounts over this many payments.',
+        validation: (r) => r.integer().min(2),
+      }),
+      defineField({
         name: 'format',
         title: 'Format',
         type: 'string',
@@ -463,6 +471,7 @@ export const schemaTypes = [
                 type: 'number',
                 validation: (r) => r.integer().positive(),
               }),
+              text('duration', 'Package duration'),
               availability,
               long('description', 'Summary'),
               strings('includes', 'What is included'),

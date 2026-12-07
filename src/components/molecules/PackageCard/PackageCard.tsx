@@ -6,9 +6,15 @@ import { EnrollmentScope } from '@/components/molecules/EnrollmentScope/Enrollme
 import { InstallmentMethods } from '@/components/molecules/InstallmentMethods/InstallmentMethods';
 import { canEnroll, isEnrollmentClosed, money } from '@/lib/format';
 import { isProduct } from '@/lib/commerce/selectors';
+import { monthlyInstallment } from '@/lib/commerce/installments';
 import Link from 'next/link';
 import type { PackageCardProps } from './types';
 import styles from './PackageCard.module.css';
+const amount = (value: number) =>
+  money(value)
+    .replace(/\s*₴$/, '')
+    .replace(/\u00a0/g, ' ');
+
 export function PackageCard({
   offering,
   program,
@@ -26,6 +32,7 @@ export function PackageCard({
   const installments = purchaseAvailable && showInstallments && <InstallmentMethods />;
   const disclosure = layout === 'disclosure';
   const editorial = layout === 'editorial' || disclosure;
+  const monthly = disclosure && installments ? monthlyInstallment(offering, pack.price) : undefined;
   const benefits = (
     <>
       {!pack.includes.length && !isProduct(pack) && (
@@ -50,12 +57,19 @@ export function PackageCard({
     <div className="price" data-site-locked={disclosure ? '' : undefined}>
       {editorial ? (
         <>
-          <span className="price-amount">
-            {money(pack.price)
-              .replace(/\s*₴$/, '')
-              .replace(/\u00a0/g, ' ')}
+          {monthly && <span className="price-from">від</span>}{' '}
+          <span className="price-amount">{amount(monthly?.amount ?? pack.price)}</span>{' '}
+          <span className="price-currency">
+            {monthly ? (
+              <>
+                грн/
+                <wbr />
+                місяць
+              </>
+            ) : (
+              'грн'
+            )}
           </span>
-          <span className="price-currency">грн</span>
         </>
       ) : (
         money(pack.price)
@@ -109,6 +123,7 @@ export function PackageCard({
         pack={pack}
         summary={summary ?? pack.description}
         price={price}
+        priceNote={monthly && `${monthly.condition}. Вартість пакету ${amount(pack.price)} грн`}
         action={action}
         benefits={benefits}
         installments={installments}

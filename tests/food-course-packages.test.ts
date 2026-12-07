@@ -30,10 +30,10 @@ describe('Food package and curriculum presentation', () => {
   it('shows summaries, sale prices and independent checkout actions while each native disclosure starts closed', () => {
     const $ = renderPackages();
     expect(
-      $('#packages .package-card header p')
+      $('#packages .package-card header [data-site-field]')
         .map((_, n) => $(n).text())
         .get(),
-    ).toEqual(['Вільний слухач', 'Вихід на перше замовлення', 'Індивідуальний супровід']);
+    ).toEqual(['Група з куратором', 'Вихід на перше замовлення', 'Індивідуальний супровід']);
     const cards = $('#packages article.package-card');
     expect(cards).toHaveLength(3);
     cards.each((i, el) => {
@@ -50,7 +50,6 @@ describe('Food package and curriculum presentation', () => {
           .map((_, n) => $(n).text())
           .get(),
       ).toEqual(pack.includes);
-      expect(Number(card.find('.price-amount').text().replace(/\s/g, ''))).toBe(pack.price);
       expect(card.find('.package-action a').attr('href')).toBe(
         '/checkout?offering=' + offering.id + '&package=' + pack.id,
       );
@@ -59,11 +58,56 @@ describe('Food package and curriculum presentation', () => {
     expect(cards.find('[aria-label="Найпопулярніший пакет"]').text()).toBe('ТОП');
     expect(cards.eq(1).find('[aria-label="Найпопулярніший пакет"]')).toHaveLength(1);
   });
+  it('leads with duration and the monthly amount and states the condition and full price', () => {
+    const $ = renderPackages();
+    const cards = $('#packages article.package-card')
+      .map((_, card) => ({
+        duration: $(card).find('header p').first().text(),
+        price: $(card).find('.price').text().trim(),
+        note: $(card).find('.price').next().text(),
+      }))
+      .get();
+    const condition = 'При оформленні розтермінування на 5 місяців. Вартість пакету ';
+    expect(cards).toEqual([
+      {
+        duration: '2 місяці навчання',
+        price: 'від 1 580 грн/місяць',
+        note: condition + '7 900 грн',
+      },
+      {
+        duration: '3 місяці',
+        price: 'від 3 920 грн/місяць',
+        note: condition + '19 600 грн',
+      },
+      {
+        duration: '4 місяці',
+        price: 'від 12 000 грн/місяць',
+        note: condition + '59 999 грн',
+      },
+    ]);
+  });
+  it('lists the contents the owner confirmed on 7 December 2026', () => {
+    const [base, gold, vip] = offering.packages.map((pack) => pack.includes);
+    expect(base).toEqual([
+      '17 лекцій наживо: 2 на тиждень',
+      '8 тижнів',
+      'Доступ до запису лекцій назавжди',
+      'Проходження курсу у групі з куратором',
+    ]);
+    expect(gold.slice(0, 2)).toEqual([
+      '41 лекція наживо: 3 на тиждень, 12 тижнів разом із дипломним',
+      '3 воркшопи',
+    ]);
+    expect(vip.slice(0, -1)).toEqual(gold);
+    expect(vip.at(-1)).toContain('Місяць індивідуального навчання та супроводу після курсу');
+  });
   it('gates checkout and installment information for each package independently', () => {
     const $ = renderPackages([offering.packages[0].id]);
     const cards = $('#packages article.package-card');
     expect(cards.find('.package-action a')).toHaveLength(1);
     expect(cards.find('[data-installment-methods]')).toHaveLength(1);
+    expect(cards.eq(1).find('.price').text().trim()).toBe('19 600 грн');
+    expect(cards.eq(1).text()).not.toContain('розтермінування');
     expect(cards.eq(1).find('details .check-list li')).not.toHaveLength(0);
     expect(cards.eq(1).find('.package-action button').text()).toBe('Уточнити пакет');
   });
