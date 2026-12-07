@@ -210,6 +210,7 @@ export async function updateOrder(
     if (!order) throw new HttpError(404, 'Замовлення не знайдено');
     const allowed =
       (order.status === 'pending' && status !== 'refunded') ||
+      (['declined', 'canceled'].includes(order.status) && status === 'approved') ||
       (order.status === 'approved' && status === 'refunded');
     if (order.status !== status && allowed) {
       if (order.hostedTicket) {

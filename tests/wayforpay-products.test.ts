@@ -127,7 +127,11 @@ const events = async () =>
   ).rows;
 const order = async () =>
   (await pg.query<OrderRow>('SELECT data FROM academy.orders')).rows[0].data;
-function providerCallback(reference: string, amount: number) {
+function providerCallback(
+  reference: string,
+  amount: number,
+  overrides: Record<string, string | number | null> = {},
+) {
   const data = {
     merchantAccount: 'test-merchant',
     orderReference: reference,
@@ -140,6 +144,7 @@ function providerCallback(reference: string, amount: number) {
     cardType: 'Visa',
     paymentSystem: 'card',
     fee: 0.02,
+    ...overrides,
   };
   const signed = [
     data.merchantAccount,
@@ -151,7 +156,9 @@ function providerCallback(reference: string, amount: number) {
     data.transactionStatus,
     data.reasonCode,
   ];
-  return { ...data, merchantSignature: sign(signed, secret) };
+  // The provider joins a missing value as an empty string.
+  const parts = signed.map((value) => value ?? '');
+  return { ...data, merchantSignature: sign(parts, secret) };
 }
 const promo = (code: string, extra: Record<string, unknown> = {}) => ({
   code,
@@ -522,6 +529,57 @@ describe('ticket and service products', () => {
       expect((await order()).status).toBe('approved');
     }
   });
+  // The shape WayForPay sent on 7 December 2026 for a payment without a card.
+  const noCard = { authCode: '', cardPan: '', cardType: null };
+  it('confirms a signed bank installment payment that has no card details', async () => {
+    const { orderId } = await (await checkout(post('/api/checkout', payload()))).json();
+    const body = providerCallback(orderId, 900, { ...noCard, paymentSystem: 'payPartsPrivat' });
+    const forged = { ...body, merchantSignature: 'a'.repeat(32) };
+    expect((await callback(post('/api/payments/wayforpay/callback', forged))).status).toBe(401);
+    expect((await order()).status).toBe('pending');
+    for (let attempt = 0; attempt < 2; attempt++)
+      expect((await callback(post('/api/payments/wayforpay/callback', body))).status).toBe(200);
+    expect((await order()).status).toBe('approved');
+    expect((await events()).map((e) => e.data.event)).toEqual(['payment_start', 'payment_success']);
+  });
+  it('names the invalid fields of a rejected callback without logging their values', async () => {
+    const { orderId } = await (await checkout(post('/api/checkout', payload()))).json();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const body = { ...providerCallback(orderId, 900), amount: null, cardPan: ['secret-pan'] };
+    expect((await callback(post('/api/payments/wayforpay/callback', body))).status).toBe(400);
+    const logged = JSON.stringify(warn.mock.calls);
+    warn.mockRestore();
+    expect(logged).toContain('amount');
+    expect(logged).toContain('cardPan');
+    expect(logged).not.toContain('secret-pan');
+    expect((await order()).status).toBe('pending');
+  });
+  it.each([
+    ['Expired', 1124, 'canceled'],
+    ['Declined', 1101, 'declined'],
+  ] as const)(
+    'fulfills a retry after %s only when the provider confirms it',
+    async (transactionStatus, reasonCode, stored) => {
+      const { orderId } = await (await checkout(post('/api/checkout', payload()))).json();
+      const failed = providerCallback(orderId, 900, { ...noCard, transactionStatus, reasonCode });
+      expect((await callback(post('/api/payments/wayforpay/callback', failed))).status).toBe(200);
+      expect((await order()).status).toBe(stored);
+
+      const approved = providerCallback(orderId, 900);
+      const provider = vi.fn(async () => Response.json(failed));
+      vi.stubGlobal('fetch', provider);
+      await callback(post('/api/payments/wayforpay/callback', approved));
+      expect((await order()).status).toBe(stored);
+
+      provider.mockImplementation(async () => Response.json(approved));
+      for (let attempt = 0; attempt < 2; attempt++)
+        expect((await callback(post('/api/payments/wayforpay/callback', approved))).status).toBe(
+          200,
+        );
+      expect((await order()).status).toBe('approved');
+      expect((await events()).filter((e) => e.data.event === 'payment_success')).toHaveLength(1);
+    },
+  );
   it('sends the original site Make.com events from stored order data', async () => {
     const response = await checkout(post('/api/checkout', payload()));
     const { orderId } = await response.json();

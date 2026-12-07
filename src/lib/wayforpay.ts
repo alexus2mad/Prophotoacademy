@@ -78,7 +78,7 @@ export async function callbackBody(request: Request, maxBytes = 16_384) {
   if (keys.length) return Object.fromEntries(form);
   throw new HttpError(400, 'Invalid callback');
 }
-export const callbackInput = z.object({
+const callbackFields = z.object({
   merchantAccount: z.string().max(100),
   orderReference: z.string().max(100),
   amount: z.union([z.number(), z.string()]),
@@ -95,6 +95,14 @@ export const callbackInput = z.object({
   email: z.unknown().optional(),
   phone: z.unknown().optional(),
 });
+// Payments without a card, such as bank installments, send null card details.
+export const callbackInput = z.preprocess(
+  (raw) =>
+    raw && typeof raw === 'object' && !Array.isArray(raw)
+      ? Object.fromEntries(Object.entries(raw).filter(([, value]) => value !== null))
+      : raw,
+  callbackFields,
+);
 // Provider details forwarded with server payment events, as the original site did.
 export function callbackDetails(data: z.infer<typeof callbackInput>) {
   return {
@@ -153,6 +161,7 @@ export function verifyCallback(
   if (!statuses[data.transactionStatus]) throw new HttpError(400, 'Unknown transaction status');
   return statuses[data.transactionStatus];
 }
+// A refund, or an approval after a failed attempt, is confirmed with the provider first.
 // Only check the Academy order being fulfilled. Merchant-wide imports, financial
 // reports and refund submission are owned by ps-booking.
 export async function confirmedOrderStatus(
@@ -162,7 +171,8 @@ export async function confirmedOrderStatus(
   secret: string,
 ): Promise<OrderStatus> {
   const status = verifyCallback(raw, order, merchant, secret);
-  if (status !== 'refunded') return status;
+  const retried = status === 'approved' && ['declined', 'canceled'].includes(order.status);
+  if (status !== 'refunded' && !retried) return status;
   const response = await fetch('https://api.wayforpay.com/api', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

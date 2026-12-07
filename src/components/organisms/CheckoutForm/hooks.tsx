@@ -1,6 +1,7 @@
 'use client';
 import { getAcquisition } from '@/lib/attribution';
 import { createCheckoutIdentity } from '@/lib/commerce/checkout-identity';
+import { usesFullPaymentPage } from '@/lib/commerce/payment-page';
 import { useEffect, useRef, useState } from 'react';
 import type {
   CheckoutFormProps,
@@ -38,7 +39,7 @@ function loadWidget() {
   });
 }
 
-// Fallback when the widget cannot load: WayForPay's hosted payment page.
+// WayForPay's hosted payment page: for Apple Pay, and when the widget cannot load.
 function submitHostedForm(action: string, fields: PaymentFields) {
   const form = document.createElement('form');
   form.method = 'POST';
@@ -103,9 +104,17 @@ export function useCheckoutForm({ offeringId, packageId }: CheckoutFormProps) {
       identity.current = null;
       setState('idle');
     };
+    // Browser Back from the hosted page can restore this page with its form still submitting.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      identity.current = null;
+      setState('idle');
+    };
     window.addEventListener('message', onMessage);
+    window.addEventListener('pageshow', onPageShow);
     return () => {
       window.removeEventListener('message', onMessage);
+      window.removeEventListener('pageshow', onPageShow);
       if (payment.current) closeWidget(payment.current);
       payment.current = null;
     };
@@ -140,6 +149,10 @@ export function useCheckoutForm({ offeringId, packageId }: CheckoutFormProps) {
 
   async function pay(result: CheckoutResult, token: string, form: HTMLFormElement) {
     const fields = result.fields!;
+    if (usesFullPaymentPage(window)) {
+      submitHostedForm(result.action!, fields);
+      return;
+    }
     const thanks = String(fields.returnUrl);
     let Widget;
     try {
