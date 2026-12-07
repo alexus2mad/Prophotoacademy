@@ -1,7 +1,8 @@
 import { Button } from '@/components/atoms/Button/Button';
 import { FieldError } from '@/components/atoms/FieldError/FieldError';
 import { Input } from '@/components/atoms/Input/Input';
-import { money } from '@/lib/format';
+import { monthlyInstallment } from '@/lib/commerce/installments';
+import { hryvnias, money } from '@/lib/format';
 import type { PromoCodeFieldProps } from './types';
 
 export function PromoCodeField({
@@ -9,9 +10,11 @@ export function PromoCodeField({
   quote,
   error,
   checking,
+  installmentMonths,
   onChange,
   onApply,
 }: PromoCodeFieldProps) {
+  const monthly = quote && monthlyInstallment({ installmentMonths }, quote.amount);
   return (
     <div className="form-field promo-field">
       <label htmlFor="checkout-promo">Промокод</label>
@@ -43,7 +46,10 @@ export function PromoCodeField({
       <FieldError id="checkout-promo" message={error} />
       {quote && !error && (
         <p className="promo-field-result" role="status">
-          Знижка {quote.percent}% · до оплати {money(quote.amount)}
+          Знижка {quote.percent}% · до оплати{' '}
+          {monthly
+            ? `${hryvnias(quote.amount)} одним платежем або від ${hryvnias(monthly.amount)}/місяць`
+            : money(quote.amount)}
         </p>
       )}
     </div>

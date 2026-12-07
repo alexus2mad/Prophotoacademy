@@ -1,0 +1,15 @@
+.month {
+  font-size: 0.5em;
+  white-space: nowrap;
+}
+
+.full {
+  margin-block: 12px;
+  text-wrap: balance;
+}
+
+.full strong {
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}

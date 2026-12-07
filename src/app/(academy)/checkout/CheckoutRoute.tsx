@@ -1,9 +1,10 @@
 import type { CheckoutRouteProps } from '@/app/types';
 import { getContent, findImage } from '@/lib/content';
 import { resolveCheckoutPurchase } from '@/lib/checkout';
-import { closedStatusLabel, isEnrollmentClosed, money } from '@/lib/format';
+import { closedStatusLabel, isEnrollmentClosed } from '@/lib/format';
 import { CheckoutForm } from '@/components/organisms/CheckoutForm/CheckoutForm';
 import { CheckoutDialog } from '@/components/molecules/CheckoutDialog/CheckoutDialog';
+import { CheckoutPrice } from '@/components/molecules/CheckoutPrice/CheckoutPrice';
 import { Photo } from '@/components/atoms/Photo/Photo';
 import { InquiryButton } from '@/components/molecules/InquiryButton/InquiryButton';
 import { paymentMode } from '@/lib/commerce/payment-mode';
@@ -95,6 +96,7 @@ export async function CheckoutRoute({ searchParams, intercepted }: CheckoutRoute
             packageId={pack.id}
             mode={mode}
             kind={pack.kind}
+            installmentMonths={offering.installmentMonths}
             email={member?.email}
             name={member?.name}
           />
@@ -112,14 +114,7 @@ export async function CheckoutRoute({ searchParams, intercepted }: CheckoutRoute
                 <h2>{program.shortTitle}</h2>
               </div>
             </div>
-            <div className="price">{money(mode === 'disabled' ? 0 : pack.price)}</div>
-            <p className="muted">
-              {mode === 'disabled'
-                ? `Звичайна вартість пакета — ${money(pack.price)}`
-                : mode === 'mock'
-                  ? 'Вартість пакета · у тестовому режимі не списується'
-                  : 'Разова оплата'}
-            </p>
+            <CheckoutPrice offering={offering} pack={pack} mode={mode} />
             {mode === 'disabled' && (
               <p className="checkout-notice">
                 Оплату тимчасово вимкнено. Доступ надається одразу після запису. Дані картки не
