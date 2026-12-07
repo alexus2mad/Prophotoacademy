@@ -35,10 +35,6 @@
   padding-top: 14px;
 }
 
-.packages :global(.package-grid):has([data-layout='disclosure']) {
-  align-items: start;
-}
-
 .packages :global(.package-card) {
   display: flex;
   flex-direction: column;
@@ -364,6 +360,19 @@
 @media (max-width: 1100px) {
   .packages :global(.package-card) {
     padding: 24px;
+  }
+}
+
+/* The featured card starts 14px higher; its contents stay level with the others. */
+@media (min-width: 761px) {
+  .packages :global(.package-card[data-layout='disclosure'][data-featured='true']) {
+    padding-top: 46px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .packages :global(.package-card[data-layout='disclosure'][data-featured='true']) {
+    padding-top: 38px;
   }
 }
 

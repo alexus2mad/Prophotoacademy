@@ -54,6 +54,15 @@ describe('Food package and curriculum presentation', () => {
         '/checkout?offering=' + offering.id + '&package=' + pack.id,
       );
       expect(disclosure.find('a')).toHaveLength(0);
+      const open = disclosure.prev('div');
+      expect(open.find('[data-installment-methods]')).toHaveLength(1);
+      expect(open.find('summary, button, a')).toHaveLength(0);
+      expect(
+        open
+          .find('.check-list li')
+          .map((_, n) => $(n).text())
+          .get(),
+      ).toEqual(pack.includes);
     });
     expect(cards.find('[aria-label="Найпопулярніший пакет"]').text()).toBe('ТОП');
     expect(cards.eq(1).find('[aria-label="Найпопулярніший пакет"]')).toHaveLength(1);
@@ -105,7 +114,8 @@ describe('Food package and curriculum presentation', () => {
     const $ = renderPackages([offering.packages[0].id]);
     const cards = $('#packages article.package-card');
     expect(cards.find('.package-action a')).toHaveLength(1);
-    expect(cards.find('[data-installment-methods]')).toHaveLength(1);
+    expect(cards.find('details [data-installment-methods]')).toHaveLength(1);
+    expect(cards.eq(1).find('[data-installment-methods]')).toHaveLength(0);
     expect(cards.eq(1).find('.price').text().trim()).toBe('19 600 грн');
     expect(cards.eq(1).text()).not.toContain('розтермінування');
     expect(cards.eq(1).find('details .check-list li')).not.toHaveLength(0);

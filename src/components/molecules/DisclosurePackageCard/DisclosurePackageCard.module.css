@@ -12,6 +12,7 @@
 }
 
 .header h3 {
+  white-space: nowrap;
   margin: 0;
   font:
     700 clamp(38px, 3.61vw, 52px) / 1 var(--font-studio-condensed),
@@ -68,9 +69,12 @@
   transform: rotate(10deg);
 }
 
-.details {
+.contents {
   margin: 0 0 20px;
   border-block: 1px solid var(--border);
+}
+.open {
+  border-block-end: 0;
 }
 
 .details > summary {
@@ -95,24 +99,49 @@
   outline-offset: 3px;
 }
 
-.details > figure {
+.contents > figure {
   display: grid;
   margin: 8px auto 20px;
 }
-.details :global(.package-includes-desktop) {
+.contents :global(.package-includes-desktop) {
   padding-bottom: 20px;
 }
-.card .details :global(.check-list) {
+.card .contents :global(.check-list) {
   gap: 10px;
   font-weight: 350;
   line-height: 1.2;
 }
-.card .details :global(.check-list li) {
+.card .contents :global(.check-list li) {
   margin-block: 0;
   line-height: 1.2;
 }
-.details strong {
+.contents strong {
   font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .open {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) {
+  .details {
+    display: none;
+  }
+  .open > figure {
+    margin-top: 20px;
+  }
+  .open > :global(.package-includes-desktop):first-child {
+    padding-top: 20px;
+  }
+}
+
+/* Room for the longest summary keeps prices level across the cards. */
+@container (min-width: 22.01rem) {
+  .header {
+    min-height: 92px;
+  }
 }
 
 @container (max-width: 22rem) {
