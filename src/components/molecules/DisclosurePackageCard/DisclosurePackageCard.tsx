@@ -44,7 +44,12 @@ export function DisclosurePackageCard({
           {priceNote}
         </small>
       )}
-      <details className={styles.details} ref={details} data-site-locked="">
+      {/* Desktop shows the contents; phones open them. CSS displays one of the two. */}
+      <div className={`${styles.contents} ${styles.open}`} data-site-locked="">
+        {installments}
+        {benefits}
+      </div>
+      <details className={`${styles.contents} ${styles.details}`} ref={details} data-site-locked="">
         <summary>Що входить у пакет</summary>
         {installments}
         {benefits}

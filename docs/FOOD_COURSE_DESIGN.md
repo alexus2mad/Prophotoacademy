@@ -36,6 +36,9 @@ the tall mobile crop. On mobile, a third hero fact starts its own row.
 
 ## Packages
 
+From 761px the cards stand side by side with their contents always open, one shared
+bottom edge and aligned purchase buttons. Phones keep the «Що входить у пакет» control.
+
 On 7 December 2026 the owner revised the package contents and moved the page to monthly
 amounts. `installmentMonths` on the offering and `duration` on each package drive the
 cards and the early price: the amount is the package price divided by five, rounded up.
