@@ -4,6 +4,9 @@ import { refreshSession } from './lib/auth/proxy';
 import { isAccountPage, needsSessionRefresh } from './lib/auth/session';
 import { academyProgramsHref, legacyAcademyIndexPaths } from './lib/navigation/academy';
 export async function proxy(request: NextRequest) {
+  // WayForPay returns buyers with a multipart POST, which Next would reject as a Server Action.
+  if (request.method === 'POST' && request.nextUrl.pathname === '/thanks')
+    return NextResponse.redirect(request.nextUrl, 303);
   const accountRoute = isAccountPage(request.nextUrl.pathname);
   if (
     accountRoute &&
