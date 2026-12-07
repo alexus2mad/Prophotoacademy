@@ -26,12 +26,16 @@ export function StudioAcademyPrograms({
       path: entry.path,
       title: readField(entry, 'landing-cover', 'title') || entry.title,
       featured: false,
+      past: false,
     }));
   if (intensive) {
-    linkedWorkshops.unshift({
+    const past = findOffering({ offerings }, intensive.id)?.availability === 'archived';
+    // A finished event follows the active workshops.
+    linkedWorkshops[past ? 'push' : 'unshift']({
       path: `/${intensive.slug}`,
       title: intensive.shortTitle,
       featured: true,
+      past,
     });
   }
   const individual = programs.find((program) => program.category === 'individual');
@@ -75,7 +79,7 @@ export function StudioAcademyPrograms({
             </h2>
           </header>
           <div className={styles.rows}>
-            {linkedWorkshops.map(({ path, title, featured }) => (
+            {linkedWorkshops.map(({ path, title, featured, past }) => (
               <article key={path} className={styles.workshop}>
                 <h3
                   data-site-section={featured ? 'featured-workshop' : undefined}
@@ -86,11 +90,11 @@ export function StudioAcademyPrograms({
                 </h3>
                 <Link
                   href={path}
-                  data-site-field="workshop-action"
+                  data-site-field={past ? 'archive-action' : 'workshop-action'}
                   className={`${styles.archiveLink} ${styles.cardAction}`}
-                  aria-label={`${title}: детальніше`}
+                  aria-label={`${title}: ${past ? 'як це було' : 'детальніше'}`}
                 >
-                  {text('workshop-action')}
+                  {text(past ? 'archive-action' : 'workshop-action')}
                 </Link>
               </article>
             ))}

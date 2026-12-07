@@ -95,7 +95,6 @@ export async function CheckoutRoute({ searchParams, intercepted }: CheckoutRoute
             packageId={pack.id}
             mode={mode}
             kind={pack.kind}
-            allowPromo={!purchase.workshop}
             email={member?.email}
             name={member?.name}
           />

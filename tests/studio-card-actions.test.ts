@@ -52,7 +52,7 @@ it('gives workshop and camp cards one named action, linking AI Artwork directly 
     expect(action.attr('aria-label')).toContain($(card).find('h2, h3').text());
     if (action.is('a')) {
       expect(action.attr('href')).toBe('/ai-artwork');
-      expect(action.text()).toContain('Детальніше');
+      expect(action.text()).toContain('Як це було');
     } else {
       expect(action.attr('aria-haspopup')).toBe('dialog');
     }
@@ -61,7 +61,7 @@ it('gives workshop and camp cards one named action, linking AI Artwork directly 
   expect(names.size).toBe(cards.length);
 });
 
-it('lists published editor workshops as full-area workshop rows alongside AI Artwork', () => {
+it('lists active editor workshops before the finished AI Artwork event', () => {
   const workshop = newSitePage('/flash-without-fear', 'Flash without fear', 'workshop');
   const cover = workshop.sections[0].fields;
   cover.find((field) => field.id === 'title')!.value = 'Спалахи без страху';
@@ -77,18 +77,40 @@ it('lists published editor workshops as full-area workshop rows alongside AI Art
   );
   const links = $('#workshops article > a');
   expect(links.map((_, link) => $(link).attr('href')).get()).toEqual([
-    '/ai-artwork',
     '/flash-without-fear',
+    '/ai-artwork',
   ]);
-  const featured = links.first();
-  const added = links.last();
+  const added = links.first();
+  const featured = links.last();
   expect(added.attr('class')).toBe(featured.attr('class'));
   expect(added.parent().attr('class')).toBe(featured.parent().attr('class'));
   expect(added.parent().children('h3').text()).toBe('Спалахи без страху');
   expect(added.attr('aria-label')).toContain('Спалахи без страху');
-  expect(added.text()).toBe(featured.text());
+  expect(added.text()).toBe('Детальніше →');
+  expect(featured.text()).toBe('Як це було →');
+  expect(featured.attr('aria-label')).toBe('AI Artwork: як це було');
+  expect($('#workshops article').eq(2).find('button').text()).toBe('Як це було →');
   expect($('#workshops').text()).not.toContain('Повний опис');
   expect($('#courses a[href="/example-course"]')).toHaveLength(1);
+});
+
+it('returns AI Artwork to the top with details when a new date is on sale', () => {
+  const $ = load(
+    renderToStaticMarkup(
+      createElement(StudioAcademyPrograms, {
+        ...content,
+        offerings: content.offerings.map((offering) =>
+          offering.programId === 'program-ai-artwork'
+            ? { ...offering, availability: 'open' as const }
+            : offering,
+        ),
+        additionalPages: [newSitePage('/flash-without-fear', 'Flash without fear', 'workshop')],
+      }),
+    ),
+  );
+  const first = $('#workshops article > a').first();
+  expect(first.attr('href')).toBe('/ai-artwork');
+  expect(first.text()).toBe('Детальніше →');
 });
 
 it.each([

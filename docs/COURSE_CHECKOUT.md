@@ -62,7 +62,8 @@ and online participation for 2,500 UAH.
 Its public page, date and inventory do not come from a second course record.
 
 Each ticket card opens Academy checkout for that format. The form requires name, email,
-phone and consent. A valid submission creates an idempotent order at the catalog price
+phone and consent, and accepts promo codes like a course. A valid submission creates an
+idempotent order at the catalog price, less any discount,
 and provides the recorded contacts to WayForPay. Verified payments use the existing cashbox,
 confirmation email and notification pipeline. Previously issued hosted orders keep
 their order-specific callback verification. Staging uses the existing local payment simulator.
@@ -106,7 +107,7 @@ The owner confirmed these offers and explicitly chose to keep staging test-only,
 
 | Offer | Confirmed terms | Purchase behavior |
 | --- | --- | --- |
-| AI Artwork (`offering-ai-artwork-2026-11-22`) | 22 November 2026, 11:00–16:00 Europe/Kyiv; offline 3,900 UAH, online 3,000 UAH | Two `kind: product` tickets; no automatic course access. Sales close at the published event end |
+| AI Artwork (`offering-ai-artwork-2026-11-22`) | 22 November 2026, 11:00–16:00 Europe/Kyiv; offline 3,900 UAH, online 3,000 UAH | Two `kind: product` tickets; no automatic course access. The event has taken place and its offering is archived |
 | Commercial Content (`offering-commercial-2026-11`) | Cohort began 6 November; new sales are now temporarily closed | Existing BASE/GOLD/PLATINUM IDs, amounts and rights preserved; `availability: closed` takes precedence over `openAfterStart`, and `joiningOpen` is false |
 | Separate Food Photography (`food-photography`) | No new commercial terms approved | Inquiry-only, unchanged |
 
@@ -116,7 +117,7 @@ Event local times and IANA timezone are content fields shared by the intensive p
 
 **Checkout form.** Name, email and phone are required; Telegram and Instagram nicknames are optional and stored with the order for the academy's follow-up. Paying opens WayForPay's on-page widget (`pay-widget.js`), loaded only when the buyer submits. If the widget cannot load, the browser falls back to WayForPay's hosted page with the same signed fields. Closing or declining in the widget lets the buyer try again with a new order reference, because WayForPay does not accept a second payment for one reference.
 
-**Promo codes.** Managers create codes in Academy admin → Промокоди: a percentage from 1 to 90, optional start and end days, an optional limit on paid uses and optional program scope (none selected means every program and ticket). A code no order has used can be deleted (two clicks, audited); a used code can only be deactivated, because orders keep it. Creating a code never overwrites an existing one. Migration `202610170002` grants the runtime role delete on unused codes. The buyer can preview the discounted total; the order applies the code again inside its own transaction, under a per-code lock, and stores `promoCode`, `discountPercent`, the discounted `amount` and the full `listAmount`. A use is held by paid orders and by other buyers' checkouts from the last 30 minutes, so a buyer can retry an abandoned payment with a single-use code. Discounts round down to whole hryvnias, as on the original site, and never go below 1 UAH. Editing a code never changes existing orders.
+**Promo codes.** Managers create codes in Academy admin → Промокоди: a percentage from 1 to 90, optional start and end days, an optional limit on paid uses and optional program scope, including editor-created workshops (none selected means every program and ticket). A code no order has used can be deleted (two clicks, audited); a used code can only be deactivated, because orders keep it. Creating a code never overwrites an existing one. Migration `202610170002` grants the runtime role delete on unused codes. The buyer can preview the discounted total; the order applies the code again inside its own transaction, under a per-code lock, and stores `promoCode`, `discountPercent`, the discounted `amount` and the full `listAmount`. A use is held by paid orders and by other buyers' checkouts from the last 30 minutes, so a buyer can retry an abandoned payment with a single-use code. Discounts round down to whole hryvnias, as on the original site, and never go below 1 UAH. Editing a code never changes existing orders.
 
 **Make.com.** With `MAKE_WEBHOOK_URL` set, the outbox delivers the original site's events: `payment_start` when an order is created, `payment_approved`/`payment_declined`/`payment_pending` from the widget, and `payment_success`/`payment_decline`/`payment_refund` after a verified callback. Each event carries the original `formData` (name, phone, telegram, instagram, promocode, email) and `productData` shape, built from the stored order rather than from the browser. The scenario «Integration Webhooks, Telegram Bot» posts `payment_start` (Перехід до оплати), `payment_success` (Успішна оплата) and `payment_decline` (Оплату відхилено) to the registration chat; other events are ignored. Events are sent right after the request that queued them, with the five-minute timer as the retry. Widget events are hints for the scenario only: they never change an order or grant access. Each event is delivered once per order and retried with backoff. Without the URL, events stay in the outbox as local records.
 

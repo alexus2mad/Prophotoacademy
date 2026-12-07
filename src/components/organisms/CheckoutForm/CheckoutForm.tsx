@@ -6,7 +6,7 @@ import { useCheckoutForm } from './hooks';
 import type { CheckoutFormProps } from './types';
 
 export function CheckoutForm(props: CheckoutFormProps) {
-  const { mode, kind, allowPromo = true, email, name } = props;
+  const { mode, kind, email, name } = props;
   const { state, error, fieldErrors, promo, changePromo, applyPromo, submit } =
     useCheckoutForm(props);
   const product = kind === 'product';
@@ -69,7 +69,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
           error={fieldErrors.instagram}
         />
       </div>
-      {mode === 'wayforpay' && allowPromo && (
+      {mode === 'wayforpay' && (
         <PromoCodeField
           value={promo.value}
           quote={promo.quote}
