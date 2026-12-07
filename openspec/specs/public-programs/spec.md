@@ -101,7 +101,7 @@ The Studio Food and Product Photography landing SHALL present its own responsive
 - **THEN** the responsive hero, ten browsable benefits, two-row 31-photo gallery, curriculum, format and reviews follow the designer’s order, and keyboard and touch users can reach the final items.
 
 #### Scenario: Compare and select a package
-- **WHEN** a visitor compares the three packages
+- **WHEN** a visitor compares the three packages on a phone
 - **THEN** each price, summary and eligible purchase action is visible with details closed, and opening details reveals that package’s inclusions and eligible installment information without triggering checkout.
 
 #### Scenario: Edit Food content or visit another course
@@ -187,7 +187,7 @@ The Academy workshop listing SHALL place a finished AI Artwork event after activ
 
 ### Requirement: Food package monthly terms
 
-The Food and Product Photography landing SHALL lead with monthly installment amounts derived from the actual package prices, and SHALL state the installment condition and each full package price beside them.
+The Food and Product Photography landing and its checkout SHALL lead with monthly installment amounts derived from the actual package prices, and SHALL state the installment condition and each full package price beside them.
 
 #### Scenario: Read the early price
 
@@ -206,5 +206,18 @@ The Food and Product Photography landing SHALL lead with monthly installment amo
 
 #### Scenario: Pay for a package
 
-- **WHEN** a visitor proceeds from a monthly amount to checkout
-- **THEN** checkout shows and charges the full package price under the existing rules.
+- **WHEN** a visitor opens checkout for a Food package
+- **THEN** the order summary shows the same monthly amount and five-month condition as the package card and the full price for one payment, and the order is created for the full price under the existing rules.
+
+#### Scenario: Apply a promo code
+
+- **WHEN** a promo code is accepted for a Food package
+- **THEN** the form shows the discounted full price and the monthly amount derived from it.
+
+### Requirement: Open package contents on desktop
+
+Course packages and workshop tickets shown side by side on desktop SHALL display their contents without an open or close control.
+
+#### Scenario: Compare packages on desktop
+- **WHEN** a visitor views a product's packages side by side
+- **THEN** every package shows its contents and available action, the cards end at the same height, and the purchase actions align at the bottom when a package has fewer contents.
