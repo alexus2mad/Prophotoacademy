@@ -106,6 +106,7 @@ export function updateOrder(id: string, status: OrderStatus) {
     if (!order) throw new Error('Order not found');
     const allowed =
       (order.status === 'pending' && status !== 'refunded') ||
+      (['declined', 'canceled'].includes(order.status) && status === 'approved') ||
       (order.status === 'approved' && status === 'refunded');
     if (order.status !== status && allowed) {
       order.status = status;

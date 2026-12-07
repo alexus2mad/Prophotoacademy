@@ -13,12 +13,16 @@ import { deliverSoon } from '@/lib/notifications/delivery';
 export const runtime = 'nodejs';
 export async function POST(request: Request) {
   let reference = '',
-    transaction = '';
+    transaction = '',
+    fields: string[] = [];
   try {
     if (process.env.PAYMENT_MODE !== 'wayforpay') throw new HttpError(404, 'Not found');
     const raw = await callbackBody(request);
     const parsed = callbackInput.safeParse(raw);
-    if (!parsed.success) throw new HttpError(400, 'Invalid callback');
+    if (!parsed.success) {
+      fields = parsed.error.issues.map((issue) => issue.path.join('.'));
+      throw new HttpError(400, 'Invalid callback');
+    }
     reference = parsed.data.orderReference;
     transaction = parsed.data.transactionStatus;
     const merchant = process.env.WAYFORPAY_MERCHANT_ACCOUNT;
@@ -47,6 +51,7 @@ export async function POST(request: Request) {
       JSON.stringify({
         reference,
         transaction,
+        fields,
         reason: error instanceof Error ? error.message : 'unknown',
       }),
     );
