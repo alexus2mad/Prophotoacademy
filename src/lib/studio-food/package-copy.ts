@@ -3,7 +3,7 @@ import { bindSection } from '@/lib/site-editor/bind-section';
 import type { SitePage } from '@/lib/site-editor/types';
 
 export const foodPackageSection = siteSection('package-copy', 'Короткі описи пакетів', [
-  siteField('food-base', 'BASE', 'Вільний слухач'),
+  siteField('food-base', 'BASE', 'Група з куратором'),
   siteField('food-gold-pro', 'GOLD PRO', 'Вихід на перше замовлення'),
   siteField('food-vip-pro', 'VIP PRO', 'Індивідуальний супровід'),
 ]);

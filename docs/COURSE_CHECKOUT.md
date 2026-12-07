@@ -16,7 +16,8 @@ Never infer free access from missing provider keys. Unknown modes fail closed. B
 
 The food course (`program-food`, now at `/food-product-photography`) opens
 `offering-food-2026-12`: start 18 December 2026, BASE 7 900, GOLD PRO 19 600 and
-VIP PRO 59 999 UAH. The packages have no curriculum rules yet, so production sells
+VIP PRO 59 999 UAH. The course page shows these as five monthly installments;
+checkout charges the full price. The packages have no curriculum rules yet, so production sells
 them with team-granted access as described below. The closure that follows still
 applies to Visual Content and Instagram.
 

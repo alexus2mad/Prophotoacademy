@@ -30,6 +30,7 @@ export type Package = {
   kind?: PackageKind;
   price: number;
   previousPrice?: number;
+  duration?: string;
   featured?: boolean;
   inquiryOnly?: boolean;
   availability: Availability;
@@ -45,6 +46,8 @@ export type Offering = {
   endTime?: string;
   timeZone?: string;
   duration: string;
+  // Advertises package prices as monthly amounts over this many installments.
+  installmentMonths?: number;
   format: 'online' | 'offline' | 'hybrid';
   location?: string;
   availability: Availability;

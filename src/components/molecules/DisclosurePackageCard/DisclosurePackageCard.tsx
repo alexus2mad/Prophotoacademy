@@ -8,6 +8,7 @@ export function DisclosurePackageCard({
   pack,
   summary,
   price,
+  priceNote,
   action,
   benefits,
   installments,
@@ -28,9 +29,21 @@ export function DisclosurePackageCard({
       )}
       <header className={styles.header} data-site-section="package-copy">
         <h3 data-site-locked="">{pack.name}</h3>
-        <p data-site-field={pack.id}>{summary}</p>
+        <div className={styles.aside}>
+          {pack.duration && (
+            <p className={styles.duration} data-site-locked="">
+              {pack.duration}
+            </p>
+          )}
+          <p data-site-field={pack.id}>{summary}</p>
+        </div>
       </header>
       {price}
+      {priceNote && (
+        <small className={styles.priceNote} data-site-locked="">
+          {priceNote}
+        </small>
+      )}
       <details className={styles.details} ref={details} data-site-locked="">
         <summary>Що входить у пакет</summary>
         {installments}

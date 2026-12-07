@@ -60,6 +60,12 @@ describe('Food and product photography course page', () => {
     expect(weeks).toEqual(Array.from({ length: 12 }, (_, index) => index + 1));
   });
 
+  it('leads the early price with the lowest monthly amount and its condition', async () => {
+    const text = (await render())('#program-about').text().replace(/\s/g, ' ');
+    expect(text).toContain('Вартість від1 580 грн на місяць');
+    expect(text).toContain('При оформленні розтермінування на 5 місяців');
+  });
+
   it('embeds the approved video just below the early package action', async () => {
     const $ = await render();
     const video = $('#program-about a[href="#packages"] + iframe');
@@ -92,10 +98,10 @@ describe('Food and product photography course page', () => {
     expect($('[data-installment-methods]').length).toBeGreaterThan(0);
   });
 
-  it('shows the installment notice under each package price', async () => {
+  it('shows the installment notice in each package disclosure', async () => {
     const $ = await render();
     $('#packages .package-card').each((_, card) => {
-      const notice = $(card).find('.price').next();
+      const notice = $(card).children('.price').nextAll('details');
       expect(notice.find('[data-installment-methods]')).toHaveLength(1);
       expect(notice.text()).toContain('Є оплата частинами');
       expect($(card).find('.package-action [data-installment-methods]')).toHaveLength(0);

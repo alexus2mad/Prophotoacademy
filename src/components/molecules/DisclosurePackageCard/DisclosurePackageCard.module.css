@@ -19,13 +19,33 @@
   letter-spacing: 0;
 }
 
+.aside {
+  max-width: 150px;
+  margin-top: 4px;
+}
+
 .header p {
-  max-width: 15ch;
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 14px;
   font-weight: 350;
   line-height: 1.2;
   text-align: end;
+  color: var(--secondary);
+}
+
+.header .duration {
+  margin-bottom: 4px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.priceNote {
+  margin: -12px auto 24px;
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
   color: var(--secondary);
 }
 
@@ -97,12 +117,18 @@
 
 @container (max-width: 22rem) {
   .header {
-    flex-direction: column;
-    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
   }
-  .header p {
-    max-width: none;
+  .aside {
+    display: contents;
+  }
+  .header .duration {
     margin: 0;
+  }
+  .header p:last-child {
+    flex-basis: 100%;
     text-align: start;
   }
 }

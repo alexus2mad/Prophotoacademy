@@ -160,7 +160,7 @@
   color: #a9a5a2;
   letter-spacing: 0.16em;
 }
-.price > p:last-child {
+.price > p:nth-child(2) {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -182,6 +182,14 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+.price small {
+  display: block;
+  margin-top: 10px;
+  color: #a9a5a2;
+  font-size: 13px;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 .note {
   color: #a9a5a2;
