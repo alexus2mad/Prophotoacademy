@@ -5,6 +5,8 @@ export const money = (amount: number) =>
   `${Math.round(amount)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0₴`;
+/** The currency as the course pages write it beside monthly terms. */
+export const hryvnias = (amount: number) => money(amount).replace('₴', 'грн');
 export const dateLabel = (value?: string) =>
   value
     ? new Intl.DateTimeFormat('uk-UA', {

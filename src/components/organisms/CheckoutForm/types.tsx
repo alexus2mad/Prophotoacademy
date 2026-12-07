@@ -5,6 +5,7 @@ export type CheckoutFormProps = {
   packageId: string;
   mode: PaymentMode;
   kind?: PackageKind;
+  installmentMonths?: number;
   email?: string;
   name?: string;
 };

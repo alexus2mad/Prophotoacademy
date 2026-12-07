@@ -39,8 +39,9 @@ the tall mobile crop. On mobile, a third hero fact starts its own row.
 On 7 December 2026 the owner revised the package contents and moved the page to monthly
 amounts. `installmentMonths` on the offering and `duration` on each package drive the
 cards and the early price: the amount is the package price divided by five, rounded up.
-The full price stays in the note under each card amount, in the comparison table and at
-checkout. Packages without installments show the full price. The short summaries beside
+The full price stays in the note under each card amount and in the comparison table.
+Checkout shows the monthly amount with its condition and the full price for one payment;
+a promo code restates both. Packages without installments show the full price. The short summaries beside
 the package names remain editable in the visual editor.
 
 In the Creator layout the «Є оплата частинами» notice with the bank logos sits directly

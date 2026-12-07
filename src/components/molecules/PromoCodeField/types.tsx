@@ -4,6 +4,7 @@ export type PromoCodeFieldProps = {
   quote?: PromoQuote;
   error?: string;
   checking: boolean;
+  installmentMonths?: number;
   onChange: (value: string) => void;
   onApply: () => void;
 };

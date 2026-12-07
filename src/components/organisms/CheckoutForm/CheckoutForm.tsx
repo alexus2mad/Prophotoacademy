@@ -6,7 +6,7 @@ import { useCheckoutForm } from './hooks';
 import type { CheckoutFormProps } from './types';
 
 export function CheckoutForm(props: CheckoutFormProps) {
-  const { mode, kind, email, name } = props;
+  const { mode, kind, installmentMonths, email, name } = props;
   const { state, error, fieldErrors, promo, changePromo, applyPromo, submit } =
     useCheckoutForm(props);
   const product = kind === 'product';
@@ -75,6 +75,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
           quote={promo.quote}
           error={promo.error}
           checking={promo.checking}
+          installmentMonths={installmentMonths}
           onChange={changePromo}
           onApply={applyPromo}
         />
