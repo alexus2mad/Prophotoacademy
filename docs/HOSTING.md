@@ -39,8 +39,8 @@ are enabled. Automatic reboots are disabled; schedule them for kernel updates.
 | Loopback port                     | 3140                                       | 3141                                       |
 | Release root                      | `/srv/prophotoacademy`                     | `/srv/prophotoacademy-staging`             |
 | Runtime configuration             | `/etc/prophotoacademy/runtime.env`         | `/etc/prophotoacademy-staging/runtime.env` |
-| Active application SHA            | `2185a484ab68abac6fe7c8c17c279377e09fbed1` | `f2695fce0700dff99eac5849e0e4a5c9e1b0cceb` |
-| Previous verified release         | `12e9f71aae76b1c78033c05bc88467f5dd88eb23` | `12e9f71aae76b1c78033c05bc88467f5dd88eb23` |
+| Active application SHA            | `80b3becb765eea28a19a3f1753666cc5361f5ef2` | `f2695fce0700dff99eac5849e0e4a5c9e1b0cceb` |
+| Previous verified release         | `2185a484ab68abac6fe7c8c17c279377e09fbed1` | `12e9f71aae76b1c78033c05bc88467f5dd88eb23` |
 | Supabase project                  | `bydmqmrbfjufsyhlayku`                     | `jxfyofiqhjmiguujrtdd`                     |
 | Sanity project / learning dataset | `sfzp6094` / `learning`                    | `p0dn7nmp` / `learning-staging`            |
 | Marketing editor project / dataset | `qy8emt0h` / `production` | `3k86g5dt` / `production` |

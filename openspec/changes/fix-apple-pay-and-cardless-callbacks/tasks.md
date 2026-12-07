@@ -12,4 +12,5 @@
 ## 3. Integration
 
 - [x] 3.1 Update `docs/COURSE_CHECKOUT.md`; run spec, architecture and type checks, the full suite and a production build
-- [ ] 3.2 Release to production and confirm the 3 December order from the provider's signed status
+- [x] 3.2 Release to production and confirm the 3 December order from the provider's signed status
+- [ ] 3.3 Complete a real Apple Pay payment of 1 UAH from an iPhone and refund it; verify the order is approved
