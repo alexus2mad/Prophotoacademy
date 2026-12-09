@@ -35,6 +35,7 @@ describe('live composition iframe', () => {
         onReplaceImage: replace,
         onInsertAt: vi.fn(),
         onMoveTo: vi.fn(),
+        onMoveRegion: vi.fn(),
       }),
       select,
     );

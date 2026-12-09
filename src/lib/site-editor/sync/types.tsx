@@ -3,6 +3,8 @@ import type { SitePageKind } from '../types';
 export type SyncStatus = 'new' | 'changed';
 export type SyncChanges = {
   title: boolean;
+  /** The built-in sections appear in a different order. */
+  order: boolean;
   added: string[];
   removed: string[];
   changed: string[];

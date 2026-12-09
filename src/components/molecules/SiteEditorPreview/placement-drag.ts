@@ -88,11 +88,16 @@ export function connectPlacementDrag(doc: Document, read: () => SiteEditorPrevie
     if (!e.isPrimary || e.button !== 0 || !read().editable) return;
     // Touch and pen can finish a drag without a compatibility click. A new gesture is intentional.
     suppressClick = false;
-    const grip = (e.target as Element)?.closest<HTMLElement>('[data-canvas-grip]');
-    if (!grip || !grip.dataset.canvasGrip) return;
+    const grip = (e.target as Element)?.closest<HTMLElement>(
+      '[data-canvas-grip], [data-canvas-region-grip]',
+    );
+    const region = grip?.dataset.canvasRegionGrip;
+    const id = region ?? grip?.dataset.canvasGrip;
+    if (!grip || !id) return;
     cancel();
     drag = {
-      id: grip.dataset.canvasGrip,
+      id,
+      region: region !== undefined,
       pointer: e.pointerId,
       startedX: e.clientX,
       startedY: e.clientY,
@@ -108,7 +113,11 @@ export function connectPlacementDrag(doc: Document, read: () => SiteEditorPrevie
     drag.y = e.clientY;
     if (!drag.indicator && Math.hypot(drag.x - drag.startedX, drag.y - drag.startedY) >= 5) {
       suppressClick = true;
-      targets = Array.from(doc.querySelectorAll<HTMLElement>('[data-canvas-boundary]'));
+      targets = Array.from(
+        doc.querySelectorAll<HTMLElement>(
+          drag.region ? '[data-canvas-region-target]' : '[data-canvas-boundary]',
+        ),
+      );
       doc.documentElement.dataset.movingBlock = '';
       drag.grip.dataset.canvasDragSource = '';
       const badge = doc.createElement('div');
@@ -124,10 +133,16 @@ export function connectPlacementDrag(doc: Document, read: () => SiteEditorPrevie
   }
   function up(e: PointerEvent) {
     if (!drag || e.pointerId !== drag.pointer) return;
-    const { id, indicator } = drag;
+    const { id, indicator, region } = drag;
     const target = indicator && nearestTarget(e.clientX, e.clientY);
     cancel();
-    if (target?.dataset.canvasBoundary && read().editable) {
+    if (region) {
+      const before = target?.dataset.canvasRegionTarget;
+      if (before !== undefined && read().editable) {
+        read().onMoveRegion(id, before || undefined);
+        focusGrip(doc, id, true);
+      }
+    } else if (target?.dataset.canvasBoundary && read().editable) {
       read().onMoveTo(id, {
         slot: target.dataset.canvasBoundary,
         beforeBlockId: target.dataset.canvasBefore,
@@ -170,7 +185,9 @@ export function connectPlacementDrag(doc: Document, read: () => SiteEditorPrevie
       suppressClick = false;
       if (
         e.detail > 0 &&
-        (e.target as Element)?.closest?.('[data-canvas-grip], [data-canvas-boundary]')
+        (e.target as Element)?.closest?.(
+          '[data-canvas-grip], [data-canvas-boundary], [data-canvas-region-grip], [data-canvas-region-target]',
+        )
       ) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -185,12 +202,15 @@ export function connectPlacementDrag(doc: Document, read: () => SiteEditorPrevie
   };
 }
 
-export function focusGrip(doc: Document, id: string) {
+export function focusGrip(doc: Document, id: string, region = false) {
   const clock = doc.defaultView?.frameElement?.ownerDocument.defaultView ?? doc.defaultView;
   clock?.requestAnimationFrame(() => {
-    const grip = Array.from(doc.querySelectorAll<HTMLElement>('[data-canvas-grip]')).find(
-      (el) => el.dataset.canvasGrip === id,
-    );
+    const attribute = region ? 'canvasRegionGrip' : 'canvasGrip';
+    const grip = Array.from(
+      doc.querySelectorAll<HTMLElement>(
+        region ? '[data-canvas-region-grip]' : '[data-canvas-grip]',
+      ),
+    ).find((el) => el.dataset[attribute] === id);
     grip?.focus({ preventScroll: true });
   });
 }

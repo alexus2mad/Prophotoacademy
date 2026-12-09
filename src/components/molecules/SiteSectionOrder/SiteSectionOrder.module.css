@@ -1,0 +1,75 @@
+.outline {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--editor-border, var(--learn-border));
+}
+.outline summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.outline ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.outline ol > li {
+  border-radius: 8px;
+  border-inline-start: 3px solid transparent;
+}
+.outline ol > li[data-selected] {
+  border-inline-start-color: #b83429;
+  background: var(--elevated);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-start: 8px;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+button.name {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+}
+button.name:hover,
+button.name:focus-visible {
+  text-decoration-color: currentColor;
+}
+.pinned {
+  font-size: 13px;
+  color: var(--learn-muted);
+  padding-inline-end: 4px;
+}
+.outline ul {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0 0 0 20px;
+}
+.outline ul button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--learn-muted);
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  min-height: 32px;
+  text-align: start;
+  cursor: pointer;
+}

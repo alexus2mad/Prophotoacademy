@@ -1,7 +1,9 @@
 import { createPortal } from 'react-dom';
 import { SitePreviewSlot } from '@/components/molecules/SitePreviewSlot/SitePreviewSlot';
 import { SiteMoveBlockDialog } from '@/components/molecules/SiteMoveBlockDialog/SiteMoveBlockDialog';
-import { blocksAtPlacement } from '@/lib/site-editor/placements';
+import { SiteMoveSectionDialog } from '@/components/molecules/SiteMoveSectionDialog/SiteMoveSectionDialog';
+import { SitePreviewRegion } from '@/components/molecules/SitePreviewRegion/SitePreviewRegion';
+import { blocksAtPlacement, pagePlacements, regionSections } from '@/lib/site-editor/placements';
 import { hasWorkshopAnnouncement, workshopTicketOfferId } from '@/lib/site-editor/intensive';
 import { previewHref } from '@/lib/site-editor/environments';
 import { Monitor, Smartphone } from 'lucide-react';
@@ -19,6 +21,7 @@ export function SiteEditorPreview(props: SiteEditorPreviewProps) {
   const ticketAnnounced = Boolean(props.ticket && hasWorkshopAnnouncement(props.page.sections));
   const ticketOfferId = workshopTicketOfferId(props.page.sections, props.ticket);
   const movingBlock = editable && props.page.sections.find((s) => s.id === h.moving && s.blockType);
+  const regionLabels = new Map(pagePlacements(props.page).map((slot) => [slot.id, slot.label]));
   return (
     <section className={styles.preview} aria-label="Попередній перегляд сторінки">
       <div className={styles.bar}>
@@ -66,6 +69,34 @@ export function SiteEditorPreview(props: SiteEditorPreviewProps) {
           host.element,
           host.slot,
         ),
+      )}
+      {editable &&
+        h.regions.map((region) =>
+          createPortal(
+            <SitePreviewRegion
+              regionId={region.id || undefined}
+              label={region.id ? (regionLabels.get(region.id) ?? region.id) : 'Кінець сторінки'}
+              selected={
+                !!region.id &&
+                regionSections(props.page, region.id).some((s) => s.id === props.sectionId)
+              }
+              onChooseMove={h.setMovingRegion}
+            />,
+            region.element,
+            'region:' + region.id,
+          ),
+        )}
+      {editable && h.order && h.movingRegion && (
+        <SiteMoveSectionDialog
+          page={props.page}
+          order={h.order}
+          regionId={h.movingRegion}
+          onClose={h.finishRegionMove}
+          onMove={(beforeId) => {
+            props.onMoveRegion(h.movingRegion, beforeId);
+            h.finishRegionMove();
+          }}
+        />
       )}
       {movingBlock && (
         <SiteMoveBlockDialog

@@ -18,7 +18,7 @@ function story(id: string, page?: SitePage) {
       program,
       editorial: editorial!,
       duration: '12 тижнів',
-      page,
+      part: 'benefits',
     }),
   );
   return { $: load(html), fields: sections.find((section) => section.id === 'benefits')!.fields };

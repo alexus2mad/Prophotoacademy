@@ -3,12 +3,19 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { connectPreviewFrame } from './frame';
 import { connectPlacementDrag, focusGrip } from './placement-drag';
+import { orderedRegions } from '@/lib/site-editor/placements';
+import { pinnedRegion } from '@/lib/site-editor/section-order';
 import type { SiteEditorPreviewProps } from './types';
-import type { PreviewHost } from './types';
+import type { PreviewHost, PreviewRegionHost, RegionFrame } from './types';
 
 export function useSiteEditorPreview(props: SiteEditorPreviewProps) {
   const [hosts, setHosts] = useState<PreviewHost[]>([]);
+  const [regions, setRegions] = useState<PreviewRegionHost[]>([]);
   const [moving, setMoving] = useState('');
+  const [movingRegion, setMovingRegion] = useState('');
+  const regionFrame = useRef<RegionFrame | null>(null);
+  const order = orderedRegions(props.page);
+  const orderKey = order?.join(' ') ?? '';
   const [width, setWidth] = useState(1280);
   const [box, setBox] = useState({ width: 0, height: 0 });
   const stage = useRef<HTMLDivElement>(null);
@@ -25,6 +32,15 @@ export function useSiteEditorPreview(props: SiteEditorPreviewProps) {
   useEffect(() => {
     if (window.matchMedia('(max-width: 850px)').matches) setWidth(390);
   }, []);
+  // The frame shows the saved server HTML. Move its region wrappers to show the unsaved order.
+  useLayoutEffect(() => {
+    const frameRegions = regionFrame.current;
+    if (!frameRegions || !orderKey) return;
+    for (const id of orderKey.split(' ')) {
+      const wrapper = frameRegions.wrappers.get(id);
+      if (wrapper) frameRegions.anchor.before(wrapper);
+    }
+  }, [orderKey, regions]);
   useEffect(() => {
     if (canvasSection.current !== props.sectionId) canvas.current?.scrollToSection(props.sectionId);
     canvasSection.current = '';
@@ -76,9 +92,32 @@ export function useSiteEditorPreview(props: SiteEditorPreviewProps) {
       element.hidden = false;
       next.push({ slot, label: element.dataset.sitePlacementLabel || slot, element });
     }
+    const wrappers = Array.from(doc.querySelectorAll<HTMLElement>('[data-site-region]'));
+    const nextRegions: PreviewRegionHost[] = [];
+    regionFrame.current = null;
+    if (wrappers.length && orderedRegions(latest.current.page)) {
+      for (const wrapper of wrappers) {
+        const id = wrapper.dataset.siteRegion!;
+        if (id === pinnedRegion) continue;
+        const host = doc.createElement('div');
+        host.dataset.canvasRegionHost = '';
+        wrapper.prepend(host);
+        nextRegions.push({ id, element: host });
+      }
+      const anchor = doc.createElement('div');
+      anchor.dataset.canvasRegionHost = '';
+      wrappers.at(-1)!.after(anchor);
+      nextRegions.push({ id: '', element: anchor });
+      regionFrame.current = {
+        wrappers: new Map(wrappers.map((w) => [w.dataset.siteRegion!, w])),
+        anchor,
+      };
+    }
     // The frame cannot run scripts. Mount the same block components from the parent editor.
     setHosts(next);
+    setRegions(nextRegions);
     setMoving('');
+    setMovingRegion('');
     const instance = connectPreviewFrame(
       doc,
       () => latest.current,
@@ -113,6 +152,15 @@ export function useSiteEditorPreview(props: SiteEditorPreviewProps) {
       const doc = frame.current?.contentDocument;
       if (doc && moving) focusGrip(doc, moving);
       setMoving('');
+    },
+    regions,
+    order,
+    movingRegion,
+    setMovingRegion,
+    finishRegionMove() {
+      const doc = frame.current?.contentDocument;
+      if (doc && movingRegion) focusGrip(doc, movingRegion, true);
+      setMovingRegion('');
     },
     width,
     setWidth,

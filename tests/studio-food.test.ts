@@ -128,8 +128,9 @@ describe('Food and product photography course page', () => {
         .get(),
     ).toEqual(phone.map((work) => work.imageId));
     expect($('#creator-work-rail button[aria-haspopup="dialog"]')).toHaveLength(31);
-    expect($('#student-works').prev().attr('data-site-section')).toBe('benefits');
-    expect($('#student-works').next().attr('id')).toBe('program-curriculum');
+    const region = $('#student-works').closest('[data-site-region]');
+    expect(region.prev().attr('data-site-region')).toBe('benefits');
+    expect(region.next().find('> section').attr('id')).toBe('program-curriculum');
     expect($('#student-works [data-site-field="description"]').text()).toBe(
       'Кожна робота — шлях від «як налаштувати камеру» до розуміння композиції, світла, кольору й ідеї зйомки.',
     );

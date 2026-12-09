@@ -5,3 +5,7 @@
 .page :global(.studio-title) {
   overflow-wrap: anywhere;
 }
+
+.region {
+  display: contents;
+}

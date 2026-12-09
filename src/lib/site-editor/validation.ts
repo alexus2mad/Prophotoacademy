@@ -15,7 +15,8 @@ import {
 } from './options';
 import { isStylableField, maxBlockItems } from './blocks';
 import { validateBlock } from './validate-block';
-import { pagePlacements } from './placements';
+import { pagePlacements, reorderableRegions } from './placements';
+import { isCompleteSectionOrder } from './section-order';
 import type { SitePage } from './types';
 
 export const pagePathSchema = z
@@ -43,6 +44,7 @@ export const pageSchema = z.object({
   kind: z.enum(['home', 'course', 'workshop', 'landing']),
   template: pageTemplateSchema.optional(),
   offerId: z.string().min(1).max(120).optional(),
+  sectionOrder: z.array(z.string().min(1).max(220)).max(60).optional(),
   sections: z
     .array(
       z.object({
@@ -139,6 +141,11 @@ export function validateEdit(
   const page = pageSchema.parse(input);
   const invalid = () =>
     new HttpError(400, 'Структура сторінки змінилася. Відкрийте актуальну версію.');
+  if (page.sectionOrder !== undefined) {
+    const designed = reorderableRegions(page);
+    if (!designed || !isCompleteSectionOrder(page.sectionOrder, designed))
+      throw new HttpError(400, 'Порядок розділів не підходить для цієї сторінки.');
+  }
   const native = page.sections.filter((section) => !section.blockType);
   if (
     page.path !== baseline.path ||

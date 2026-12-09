@@ -1,4 +1,5 @@
-import { pagePlacements } from './placements';
+import { orderedRegions, pagePlacements } from './placements';
+import { reorderRegions } from './section-order';
 import type { BlockPosition, SitePage, SiteSection } from './types';
 
 export function getBlockSlot(section: SiteSection) {
@@ -43,6 +44,14 @@ function place(page: SitePage, block: SiteSection, position: BlockPosition) {
 export function addBlockAt(page: SitePage, block: SiteSection, position: BlockPosition) {
   if (!block.blockType || page.sections.some((s) => s.id === block.id)) return page;
   return place(page, block, position);
+}
+
+/** Moves a built-in region before `beforeId`, or to the end. Returns `page` when nothing changes. */
+export function moveRegionTo(page: SitePage, regionId: string, beforeId?: string) {
+  const order = orderedRegions(page);
+  if (!order) return page;
+  const next = reorderRegions(order, regionId, beforeId);
+  return next === order ? page : { ...page, sectionOrder: next };
 }
 
 export function moveBlockTo(page: SitePage, blockId: string, position: BlockPosition) {

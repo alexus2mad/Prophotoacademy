@@ -130,7 +130,7 @@ export async function syncOverview(): Promise<SyncOverview> {
         title: page?.title || record.path,
         kind: page?.kind ?? 'landing',
         status: production ? 'changed' : 'new',
-        changes: { title: false, added: [], removed: [], changed: [] },
+        changes: { title: false, order: false, added: [], removed: [], changed: [] },
         photos: 0,
         problem: error instanceof HttpError ? error.message : 'Сторінка не пройшла перевірку.',
       });

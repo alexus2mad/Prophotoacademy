@@ -88,6 +88,7 @@ describe('Site content editor', () => {
             onReplaceImage: () => {},
             onInsertAt: () => {},
             onMoveTo: () => {},
+            onMoveRegion: () => {},
           }),
         ),
       );

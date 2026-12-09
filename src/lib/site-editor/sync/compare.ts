@@ -1,5 +1,6 @@
 import { HttpError } from '../../http';
 import { blockOutlineLabel } from '../block-label';
+import { orderedRegions } from '../placements';
 import type { SitePage } from '../types';
 import type { SyncAddresses, SyncChanges } from './types';
 
@@ -44,17 +45,22 @@ export function rewriteForProduction(page: SitePage, addresses: SyncAddresses) {
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+// A page without a saved order shows the designed order, so compare the effective order.
+const regionOrder = (page: SitePage | null) => (page && orderedRegions(page))?.join(' ') ?? '';
+const withoutOrder = ({ sectionOrder: _order, ...page }: SitePage) => page;
 
 /** Differences between rewritten staging content and the current production page. */
 export function compareWithProduction(
   staging: SitePage,
   production: SitePage | null,
 ): SyncChanges | null {
-  if (production && same(staging, production)) return null;
+  const order = regionOrder(staging) !== regionOrder(production);
+  if (production && !order && same(withoutOrder(staging), withoutOrder(production))) return null;
   const before = new Map(production?.sections.map((s) => [s.id, s]));
   const after = new Map(staging.sections.map((s) => [s.id, s]));
   return {
     title: !!production && production.title !== staging.title,
+    order: !!production && order,
     added: staging.sections.filter((s) => !before.has(s.id)).map(blockOutlineLabel),
     removed: (production?.sections ?? []).filter((s) => !after.has(s.id)).map(blockOutlineLabel),
     changed: staging.sections

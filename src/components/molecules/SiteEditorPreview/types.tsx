@@ -17,6 +17,8 @@ export type SiteEditorPreviewProps = {
   onReplaceImage: (field: PreviewField) => void;
   onInsertAt: (position: BlockPosition, label: string) => void;
   onMoveTo: (id: string, position: BlockPosition) => void;
+  /** Moves a built-in region before `beforeId`, or to the end of the page. */
+  onMoveRegion: (id: string, beforeId?: string) => void;
   version: number;
   focusNewBlock?: string;
   /** Environment whose saved version the frame renders. */
@@ -24,8 +26,14 @@ export type SiteEditorPreviewProps = {
 };
 
 export type PreviewHost = { element: HTMLElement; slot: string; label: string };
+/** A bar above a movable region; `id` is empty for the drop target at the end of the page. */
+export type PreviewRegionHost = { element: HTMLElement; id: string };
+/** Region wrappers of the loaded frame and the node they are re-inserted before. */
+export type RegionFrame = { wrappers: Map<string, HTMLElement>; anchor: HTMLElement };
 export type CanvasDrag = {
   id: string;
+  /** True when a built-in region is dragged rather than an added block. */
+  region: boolean;
   pointer: number;
   startedX: number;
   startedY: number;

@@ -94,6 +94,78 @@ try {
   console.log(
     'PASS: inline insertion, canceled drag, and mouse reordering in the scaled page preview.',
   );
+
+  // Built-in sections of a course page. Nothing is saved.
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.goto('/admin/content?page=%2Ffood-product-photography');
+  const regions = () =>
+    frame
+      .locator('[data-site-region]')
+      .evaluateAll((nodes) => nodes.map((node) => node.dataset.siteRegion));
+  await expect(frame.locator('[data-canvas-region-grip="steps"]')).toBeVisible();
+  const designed = await regions();
+  await expect(
+    page.locator('details', { hasText: 'Порядок розділів' }).locator('ol > li'),
+  ).toHaveCount(designed.length);
+  expect(designed[0]).toBe('hero');
+  await expect(frame.locator('[data-canvas-region-grip="hero"]')).toHaveCount(0);
+  const stepsGrip = frame.locator('[data-canvas-region-grip="steps"]');
+  const curriculumBar = frame.locator('[data-canvas-region-target="curriculum"]');
+  await curriculumBar.evaluate((node) =>
+    node.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
+  async function dragRegion(cancel) {
+    const start = await screenCenter(stepsGrip);
+    const finish = await screenCenter(curriculumBar);
+    await input.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...start });
+    await input.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      ...start,
+      button: 'left',
+      buttons: 1,
+      clickCount: 1,
+    });
+    try {
+      await input.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...finish, buttons: 1 });
+      await expect(curriculumBar).toHaveAttribute('data-drop-active', '');
+      if (cancel) await page.keyboard.press('Escape');
+    } finally {
+      await input.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        ...finish,
+        button: 'left',
+        clickCount: 1,
+      });
+    }
+  }
+  const pair = async () => {
+    const order = await regions();
+    return order.indexOf('steps') < order.indexOf('curriculum');
+  };
+  await dragRegion(true);
+  await expect.poll(pair).toBe(false);
+  await dragRegion(false);
+  await expect.poll(pair).toBe(true);
+  await expect(page.getByRole('status').first()).toContainText('Незбережені зміни');
+
+  // Keyboard: open the destination list from the grip and choose a place.
+  const packagesGrip = frame.locator('[data-canvas-region-grip="packages"]');
+  await packagesGrip.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Перемістити розділ' });
+  await dialog.getByLabel('Нове місце на сторінці').selectOption('audience');
+  await dialog.getByRole('button', { name: 'Перемістити' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const order = await regions();
+      return order.indexOf('packages') === order.indexOf('audience') - 1;
+    })
+    .toBe(true);
+  await expect(page.locator('ol > li').filter({ hasText: 'Пакети участі' }).first()).toBeVisible();
+  console.log(
+    'PASS: section drag, canceled section drag, and keyboard section move in the page preview.',
+  );
 } finally {
   await browser.close();
 }

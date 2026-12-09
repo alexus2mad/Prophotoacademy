@@ -8,7 +8,12 @@ import {
   removeBlockItem,
 } from '@/lib/site-editor/blocks';
 import type { BlockPosition, BlockType, SiteSection } from '@/lib/site-editor/types';
-import { addBlockAt, getBlockSlot, moveBlockTo } from '@/lib/site-editor/block-position';
+import {
+  addBlockAt,
+  getBlockSlot,
+  moveBlockTo,
+  moveRegionTo,
+} from '@/lib/site-editor/block-position';
 import { blocksAtPlacement, pagePlacements } from '@/lib/site-editor/placements';
 import { blockOutlineLabel } from '@/lib/site-editor/block-label';
 import { collectionControls } from './collections';
@@ -68,6 +73,13 @@ export function useBlockComposition({
     onChange(updated);
     onSelect(id);
     onMessage('Блок переміщено');
+  }
+  function moveRegion(id: string, beforeId?: string) {
+    if (!page || disabled) return;
+    const updated = moveRegionTo(page, id, beforeId);
+    if (updated === page) return;
+    onChange(updated);
+    onMessage('Розділ переміщено');
   }
   function moveBlock(direction: -1 | 1) {
     if (!section?.blockType || !siblings[index + direction]) return;
@@ -139,6 +151,7 @@ export function useBlockComposition({
     closeLibrary: () => setInsertion(null),
     focusNewBlock,
     moveTo,
+    moveRegion,
     first: index <= 0,
     last: index >= siblings.length - 1,
     addBlock,

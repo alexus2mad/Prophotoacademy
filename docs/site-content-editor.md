@@ -36,6 +36,7 @@ Production holds a dedicated staging marketing writer, `SITE_EDITOR_STAGING_WRIT
 
 - Щоб створити сторінку, відкрийте **Створити сторінку**, вкажіть назву й адресу та оберіть шаблон. **Чиста сторінка** починається з обкладинки. **Стаття** додає абзац і фотографію, **Курс** — вступ, заголовок і картки, **Воркшоп** — вступ і карусель. Кожна сторінка отримує власну копію блоків.
 - Щоб вставити заголовок, абзац, фотографію, картки або карусель, натисніть **+** у попередньому перегляді саме там, де має з’явитися блок. Оберіть тип і заповніть його. Можна вставляти між готовими розділами та між уже доданими блоками.
+- На сторінках курсів у дизайні Food і Content Creator (`/food-product-photography`, `/content-creator`) можна змінювати порядок вбудованих розділів. Користуйтеся стрілками ↑/↓ у **Порядок розділів** над полями, потягніть розділ за **Перемістити розділ** у попередньому перегляді або натисніть цю кнопку й оберіть місце зі списку. **Перший екран** завжди залишається першим. Додані блоки переміщуються разом із розділом, перед яким стоять. Новий порядок видно в чернетці одразу, а на сайті — після публікації, і він переноситься зі staging на прод. Інші сторінки зберігають свій порядок. Після перестановки перевірте, чи не опинилися поруч два розділи одного кольору.
 - Щоб перемістити доданий блок, потягніть його за **Перемістити** до потрібної лінії. На телефоні або з клавіатури можна натиснути цю ж кнопку й обрати нове місце зі списку. Натисніть Escape, щоб скасувати. Порядок відображається у чернетці відразу, а на сайті — після публікації.
 - Натисніть текст у попередньому перегляді або виберіть його в полях. Для оформлюваного тексту можна вибрати шрифт, розмір, колір, насиченість і вирівнювання та повернути початковий вигляд. Перемикайте телефонний і настільний перегляд, щоб перевірити переноси й читабельність.
 - Натисніть фотографію або її поле, щоб відкрити **Бібліотеку зображень**. Знайдіть фото за назвою, виберіть із фотографій академії чи попередніх завантажень або скористайтеся **Завантажити файл**. Після вибору натисніть **Вставити зображення**. Впишіть опис, який пояснює цю фотографію саме в цьому місці.
@@ -92,7 +93,7 @@ Staging edits public dataset `production` in marketing-only project `3k86g5dt`. 
 
 For a local rehearsal, `pnpm sandbox:learning` uses its existing synthetic administrator and isolated marketing storage. Open `http://127.0.0.1:3200/admin/content`. Local sandbox credentials are listed by the command. Data survives a sandbox restart.
 
-With the sandbox running and Chrome installed, run `node scripts/sandbox/verify-preview-placement.mjs` to check inserting two blocks, canceling a drag, and reordering them in the scaled preview. An optional argument selects a different local sandbox port. The check closes its browser session without saving the working copy.
+With the sandbox running and Chrome installed, run `node scripts/sandbox/verify-preview-placement.mjs` to check inserting two blocks, canceling a drag, and reordering them in the scaled preview, then dragging, canceling and keyboard-moving built-in sections of `/food-product-photography`. An optional argument selects a different local sandbox port. The check closes its browser session without saving the working copy.
 
 ## Maintenance
 

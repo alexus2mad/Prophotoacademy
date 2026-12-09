@@ -42,16 +42,18 @@ export function SiteBlockActions({
           <Copy aria-hidden="true" size={16} />
         </button>
       )}
-      <button
-        className={styles.remove}
-        type="button"
-        aria-label={`Видалити · ${label}`}
-        title="Видалити"
-        disabled={disabled}
-        onClick={onRemove}
-      >
-        <Trash2 aria-hidden="true" size={16} />
-      </button>
+      {onRemove && (
+        <button
+          className={styles.remove}
+          type="button"
+          aria-label={`Видалити · ${label}`}
+          title="Видалити"
+          disabled={disabled}
+          onClick={onRemove}
+        >
+          <Trash2 aria-hidden="true" size={16} />
+        </button>
+      )}
     </div>
   );
 }

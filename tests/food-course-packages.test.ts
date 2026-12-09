@@ -142,6 +142,7 @@ describe('Food package and curriculum presentation', () => {
           program,
           editorial: foodEditorial,
           duration: offering.duration,
+          part: 'curriculum',
         }),
       ),
     );

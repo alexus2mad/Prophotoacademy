@@ -1,4 +1,3 @@
-import { MarketingSlot } from '@/components/molecules/MarketingSlot/MarketingSlot';
 import { StudioImage } from '@/components/atoms/StudioImage/StudioImage';
 import { StudioCreatorAction } from '@/components/molecules/StudioCreatorAction/StudioCreatorAction';
 import { StudioCreatorCurriculumLink } from '@/components/molecules/StudioCreatorCurriculumLink/StudioCreatorCurriculumLink';
@@ -16,8 +15,8 @@ export function StudioCreatorHero({
   offering,
   presentation,
   showInstallments,
-  page,
   editorial,
+  part,
 }: StudioCreatorHeroProps) {
   const { hero, intro, welcomeVideo } = editorial;
   const isFood = program.id === 'program-food';
@@ -43,8 +42,8 @@ export function StudioCreatorHero({
     ) : (
       `${schedule.label}: ${schedule.value}`
     );
-  return (
-    <>
+  if (part === 'hero')
+    return (
       <section
         className={`${styles.hero} studio-dark`}
         data-food-hero={isFood || undefined}
@@ -101,93 +100,93 @@ export function StudioCreatorHero({
           </div>
         </div>
       </section>
-      <MarketingSlot page={page} id="intro" />
-      <section
-        data-site-section="introduction"
-        id="program-about"
-        data-food-intro={isFood || undefined}
-        className={`${styles.intro} studio-dark studio-band studio-wrap`}
-        aria-labelledby="creator-intro-title"
+    );
+  return (
+    <section
+      data-site-section="introduction"
+      id="program-about"
+      data-food-intro={isFood || undefined}
+      className={`${styles.intro} studio-dark studio-band studio-wrap`}
+      aria-labelledby="creator-intro-title"
+    >
+      {intro.eyebrow && (
+        <p className="studio-label studio-eyebrow" data-site-field="eyebrow">
+          {intro.eyebrow}
+        </p>
+      )}
+      <h2 id="creator-intro-title">
+        {intro.heading.lines.map((line, index) => (
+          <Fragment key={line}>
+            {index > 0 && <br />}
+            <SiteCopy id={'line-' + index}>{line}</SiteCopy>
+          </Fragment>
+        ))}{' '}
+        <span data-site-field="accent" className="studio-hand">
+          {intro.heading.hand}
+        </span>
+      </h2>
+      <p
+        className={styles.description}
+        data-site-field="description"
+        data-responsive-copy={intro.mobileDescription ? 'desktop' : undefined}
       >
-        {intro.eyebrow && (
-          <p className="studio-label studio-eyebrow" data-site-field="eyebrow">
-            {intro.eyebrow}
-          </p>
-        )}
-        <h2 id="creator-intro-title">
-          {intro.heading.lines.map((line, index) => (
-            <Fragment key={line}>
-              {index > 0 && <br />}
-              <SiteCopy id={'line-' + index}>{line}</SiteCopy>
-            </Fragment>
-          ))}{' '}
-          <span data-site-field="accent" className="studio-hand">
-            {intro.heading.hand}
-          </span>
-        </h2>
+        {intro.description}
+      </p>
+      {intro.mobileDescription && (
         <p
           className={styles.description}
-          data-site-field="description"
-          data-responsive-copy={intro.mobileDescription ? 'desktop' : undefined}
+          data-site-field="mobile-description"
+          data-responsive-copy="mobile"
         >
-          {intro.description}
+          {intro.mobileDescription}
         </p>
-        {intro.mobileDescription && (
-          <p
-            className={styles.description}
-            data-site-field="mobile-description"
-            data-responsive-copy="mobile"
-          >
-            {intro.mobileDescription}
+      )}
+      <div data-site-locked="" className={styles.capsule}>
+        <span>{facts}</span>
+        {offering?.duration && <span>{offering.duration}</span>}
+      </div>
+      {presentation.price !== undefined && (
+        <div data-site-locked="" className={styles.price}>
+          <p className="studio-label">Вартість від</p>
+          <p>
+            <strong>
+              {new Intl.NumberFormat('uk-UA', { useGrouping: 'always' }).format(
+                monthly?.amount ?? presentation.price,
+              )}
+            </strong>{' '}
+            <span>{monthly ? 'грн на місяць' : 'грн'}</span>
           </p>
-        )}
-        <div data-site-locked="" className={styles.capsule}>
-          <span>{facts}</span>
-          {offering?.duration && <span>{offering.duration}</span>}
+          {monthly && <small>{monthly.condition}</small>}
         </div>
-        {presentation.price !== undefined && (
-          <div data-site-locked="" className={styles.price}>
-            <p className="studio-label">Вартість від</p>
-            <p>
-              <strong>
-                {new Intl.NumberFormat('uk-UA', { useGrouping: 'always' }).format(
-                  monthly?.amount ?? presentation.price,
-                )}
-              </strong>{' '}
-              <span>{monthly ? 'грн на місяць' : 'грн'}</span>
-            </p>
-            {monthly && <small>{monthly.condition}</small>}
-          </div>
-        )}
-        {showInstallments && (
-          <div data-site-locked="" className={styles.installments}>
-            <InstallmentMethods prominent />
-          </div>
-        )}
-        {presentation.status === 'closed' && (
-          <p data-site-locked="" className={styles.note}>
-            Про наступний набір повідомимо за заявкою
-          </p>
-        )}
-        {offering?.packages.length ? (
-          <a className="studio-button" href="#packages">
-            Переглянути пакети<span aria-hidden="true">→</span>
-          </a>
-        ) : (
-          <StudioCreatorAction program={program} offering={offering} presentation={presentation} />
-        )}
-        {welcomeVideo && (
-          <iframe
-            className={styles.welcomeVideo}
-            src={`https://www.youtube-nocookie.com/embed/${welcomeVideo.youtubeId}?rel=0&playsinline=1`}
-            title={welcomeVideo.title}
-            loading="lazy"
-            allow="encrypted-media; picture-in-picture"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        )}
-      </section>
-    </>
+      )}
+      {showInstallments && (
+        <div data-site-locked="" className={styles.installments}>
+          <InstallmentMethods prominent />
+        </div>
+      )}
+      {presentation.status === 'closed' && (
+        <p data-site-locked="" className={styles.note}>
+          Про наступний набір повідомимо за заявкою
+        </p>
+      )}
+      {offering?.packages.length ? (
+        <a className="studio-button" href="#packages">
+          Переглянути пакети<span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <StudioCreatorAction program={program} offering={offering} presentation={presentation} />
+      )}
+      {welcomeVideo && (
+        <iframe
+          className={styles.welcomeVideo}
+          src={`https://www.youtube-nocookie.com/embed/${welcomeVideo.youtubeId}?rel=0&playsinline=1`}
+          title={welcomeVideo.title}
+          loading="lazy"
+          allow="encrypted-media; picture-in-picture"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      )}
+    </section>
   );
 }

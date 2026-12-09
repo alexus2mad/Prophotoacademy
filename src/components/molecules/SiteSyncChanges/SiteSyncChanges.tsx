@@ -2,7 +2,7 @@ import type { SiteSyncChangesProps } from './types';
 import styles from './SiteSyncChanges.module.css';
 
 export function SiteSyncChanges({ candidate }: SiteSyncChangesProps) {
-  const { title, added, removed, changed } = candidate.changes;
+  const { title, order, added, removed, changed } = candidate.changes;
   const rows = [
     ['Нові блоки', added],
     ['Змінені блоки', changed],
@@ -17,6 +17,12 @@ export function SiteSyncChanges({ candidate }: SiteSyncChangesProps) {
           <dd>змінено</dd>
         </div>
       )}
+      {order && (
+        <div>
+          <dt>Порядок розділів</dt>
+          <dd>змінено</dd>
+        </div>
+      )}
       {rows
         .filter(([, items]) => items.length)
         .map(([label, items]) => (
@@ -25,7 +31,7 @@ export function SiteSyncChanges({ candidate }: SiteSyncChangesProps) {
             <dd>{items.join(', ')}</dd>
           </div>
         ))}
-      {!title && rows.every(([, items]) => !items.length) && (
+      {!title && !order && rows.every(([, items]) => !items.length) && (
         <div>
           <dt>Зміни</dt>
           <dd>налаштування сторінки</dd>

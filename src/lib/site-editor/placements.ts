@@ -1,3 +1,4 @@
+import { normalizeSectionOrder } from './section-order';
 import type { PlacementDefinition, SitePage } from './types';
 
 const names = {
@@ -84,7 +85,6 @@ const routes = new Map<string, PlacementDefinition[]>([
       'gallery',
       'curriculum',
       'steps',
-      'faculty',
       'reviews',
       'packages',
       'inquiry',
@@ -121,7 +121,62 @@ const program = named(
 );
 const last = named('end')[0];
 
+/** The designed region order of a creator-template course at `path`. */
+export function courseRegions(path: string) {
+  return (routes.get(path) ?? creator).map(({ id }) => id);
+}
+
+function nativeIds(page: SitePage) {
+  return new Set(page.sections.filter((s) => !s.blockType).map((s) => s.id));
+}
+
+/** Creator-template course pages are the only pages whose built-in sections can be reordered. */
+function isCreatorCourse(page: SitePage) {
+  const native = nativeIds(page);
+  return native.has('overview') && native.has('benefits');
+}
+
+/**
+ * The designed region ids of a page whose built-in sections can be reordered, in designed order.
+ * Each region renders after the placement slot of the same id.
+ */
+export function reorderableRegions(page: SitePage): string[] | undefined {
+  if (!isCreatorCourse(page)) return undefined;
+  return designedPlacements(page)
+    .map(({ id }) => id)
+    .filter((id) => id !== last.id);
+}
+
+/** The regions of a reorderable page in display order. */
+export function orderedRegions(page: SitePage) {
+  const designed = reorderableRegions(page);
+  return designed && normalizeSectionOrder(page.sectionOrder, designed);
+}
+
+const regionMembers: Record<string, (id: string) => boolean> = {
+  hero: (id) => id === 'hero' || id === 'overview',
+  intro: (id) => id === 'introduction',
+  gallery: (id) => id === 'gallery' || id === 'gallery-heading' || id.startsWith('featured-'),
+  faculty: (id) => id.startsWith('lecturer-'),
+  reviews: (id) => id === 'reviews-heading' || id.startsWith('review-'),
+  packages: (id) => id === 'package-copy',
+};
+
+/** Built-in editor sections shown inside a region, for selecting the region's fields. */
+export function regionSections(page: SitePage, region: string) {
+  const member = regionMembers[region] ?? ((id: string) => id === region);
+  return page.sections.filter((s) => !s.blockType && member(s.id));
+}
+
 export function pagePlacements(page: SitePage): PlacementDefinition[] {
+  const designed = designedPlacements(page);
+  const order = orderedRegions(page);
+  if (!order) return designed;
+  const byId = new Map(designed.map((slot) => [slot.id, slot]));
+  return [...order.map((id) => byId.get(id)!), last];
+}
+
+function designedPlacements(page: SitePage): PlacementDefinition[] {
   const fixed = routes.get(page.path);
   if (fixed) return [...fixed, last];
   const native = page.sections.filter((section) => !section.blockType);

@@ -3,7 +3,7 @@ import { findWorkshopOffer } from '../commerce/workshop-offers';
 import { getSiteSeeds, newSitePage } from './seeds';
 import { applyPageTemplate, templateShell } from './templates';
 import { isStylableField } from './blocks';
-import { pagePlacements } from './placements';
+import { orderedRegions, pagePlacements } from './placements';
 import { editorMode, unavailable } from './storage/config';
 import { localPublished } from './storage/local';
 import { sanityPublished } from './storage/sanity';
@@ -31,6 +31,7 @@ function view(state: PageState | undefined, seed?: SitePage): EditorPage {
       ? {
           ...seed,
           title: saved.title,
+          ...(saved.sectionOrder && { sectionOrder: saved.sectionOrder }),
           sections: [
             ...seed.sections.map((section) => {
               const fields = new Map(
@@ -56,6 +57,12 @@ function view(state: PageState | undefined, seed?: SitePage): EditorPage {
         }
       : (saved ?? seed);
   const editable = pageSchema.parse(page);
+  // A release can add or retire a region. Keep an older saved order valid for the current design.
+  if (editable.sectionOrder) {
+    const order = orderedRegions(editable);
+    if (order) editable.sectionOrder = order;
+    else delete editable.sectionOrder;
+  }
   // When a later design retires a location, keep its blocks editable at the page end.
   const slots = new Set(pagePlacements(editable).map(({ id }) => id));
   for (const section of editable.sections) {

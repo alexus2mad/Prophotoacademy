@@ -6,7 +6,8 @@ import { SiteBlockLibrary } from '@/components/molecules/SiteBlockLibrary/SiteBl
 import { SiteImageLibrary } from '@/components/molecules/SiteImageLibrary/SiteImageLibrary';
 import { SiteBlockInspector } from '@/components/organisms/SiteBlockInspector/SiteBlockInspector';
 import { blockOutlineLabel, placementLabel } from '@/lib/site-editor/block-label';
-import { blocksAtPlacement, pagePlacements } from '@/lib/site-editor/placements';
+import { blocksAtPlacement, orderedRegions, pagePlacements } from '@/lib/site-editor/placements';
+import { SiteSectionOrder } from '@/components/molecules/SiteSectionOrder/SiteSectionOrder';
 import { SiteEditorPreview } from '@/components/molecules/SiteEditorPreview/SiteEditorPreview';
 import { SitePageCreate } from '@/components/molecules/SitePageCreate/SitePageCreate';
 import { SiteContentSync } from '@/components/organisms/SiteContentSync/SiteContentSync';
@@ -40,6 +41,7 @@ export function SiteContentEditor(props: SiteContentEditorProps) {
     .find((s) => s.id === h.imageTarget?.sectionId)
     ?.fields.find((f) => f.id === h.imageTarget?.fieldId);
   const customLanding = page?.sections.some((s) => s.id === 'landing-cover') ?? false;
+  const order = page && orderedRegions(page);
   const both = h.environments.length > 1;
   const status = h.dirty
     ? 'Незбережені зміни'
@@ -165,6 +167,16 @@ export function SiteContentEditor(props: SiteContentEditorProps) {
           </div>
           <div className={styles.split} data-panel={h.panel}>
             <section className={styles.fields} aria-label="Вміст сторінки">
+              {order && (
+                <SiteSectionOrder
+                  page={page}
+                  order={order}
+                  selectedSectionId={h.sectionId}
+                  disabled={disabled}
+                  onMove={h.blocks.moveRegion}
+                  onSelect={(id) => h.selectField(id)}
+                />
+              )}
               <div className={styles.sectionHead}>
                 <label htmlFor="site-editor-section">Структура сторінки</label>
                 <select
@@ -259,6 +271,7 @@ export function SiteContentEditor(props: SiteContentEditorProps) {
                 onReplaceImage={h.chooseImage}
                 onInsertAt={h.blocks.openLibrary}
                 onMoveTo={h.blocks.moveTo}
+                onMoveRegion={h.blocks.moveRegion}
                 focusNewBlock={h.blocks.focusNewBlock}
                 version={h.previewKey}
                 target={h.target}

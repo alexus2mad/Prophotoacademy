@@ -5,5 +5,6 @@ export type SiteBlockActionsProps = {
   last: boolean;
   onMove: (direction: -1 | 1) => void;
   onDuplicate?: () => void;
-  onRemove: () => void;
+  /** Omitted for items that cannot be deleted, such as built-in page sections. */
+  onRemove?: () => void;
 };

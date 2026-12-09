@@ -10,6 +10,12 @@ const page = defineField({
     defineField({ name: 'kind', title: 'Тип сторінки', type: 'string' }),
     defineField({ name: 'template', title: 'Початковий шаблон', type: 'string' }),
     defineField({
+      name: 'sectionOrder',
+      title: 'Порядок розділів',
+      type: 'array',
+      of: [defineArrayMember({ type: 'string' })],
+    }),
+    defineField({
       name: 'sections',
       title: 'Розділи',
       type: 'array',

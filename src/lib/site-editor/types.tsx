@@ -51,6 +51,8 @@ export type SitePage = {
   sections: SiteSection[];
   template?: PageTemplateId;
   offerId?: string;
+  /** Region ids in display order, for pages whose built-in sections can be reordered. */
+  sectionOrder?: string[];
   /** Set only for the authorized preview response. Excluded from the document schema. */
   editorPreview?: boolean;
 };

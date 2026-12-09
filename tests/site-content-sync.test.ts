@@ -17,6 +17,10 @@ import { SiteContentEditor } from '@/components/organisms/SiteContentEditor/Site
 import { SiteContentSync } from '@/components/organisms/SiteContentSync/SiteContentSync';
 import { SiteSyncChanges } from '@/components/molecules/SiteSyncChanges/SiteSyncChanges';
 import type { SitePage } from '../src/lib/site-editor/types';
+import type { AcademyContent } from '../src/lib/content/types';
+import { moveRegionTo } from '../src/lib/site-editor/block-position';
+import { orderedRegions } from '../src/lib/site-editor/placements';
+import { programPresentationContent } from '../src/lib/site-editor/program';
 import type { StagingRecord, SyncCandidate } from '../src/lib/site-editor/sync/types';
 import type { SanityTestConfig, SanityTestParams } from './types';
 
@@ -154,8 +158,44 @@ describe('staging content rewrite and comparison', () => {
     before.title = 'Старий заголовок';
     before.sections[0].fields[0].value = 'Інший текст';
     const changes = compareWithProduction(page, before);
-    expect(changes).toMatchObject({ title: true, added: [], removed: [] });
+    expect(changes).toMatchObject({ title: true, order: false, added: [], removed: [] });
     expect(changes?.changed).toHaveLength(1);
+  });
+
+  it('reports an order-only difference and treats an explicit designed order as matching', async () => {
+    const fixture = (await import('../content/academy.json')).default as AcademyContent;
+    const program = fixture.programs.find((p) => p.id === 'program-food')!;
+    const food: SitePage = {
+      path: '/' + program.slug,
+      kind: 'course',
+      title: program.title,
+      sections: programPresentationContent(fixture, program).sections,
+    };
+    const moved = moveRegionTo(food, 'packages', 'intro');
+    expect(compareWithProduction(moved, food)).toEqual({
+      title: false,
+      order: true,
+      added: [],
+      removed: [],
+      changed: [],
+    });
+    expect(compareWithProduction({ ...food, sectionOrder: orderedRegions(food) }, food)).toBeNull();
+    const $ = load(
+      renderToStaticMarkup(
+        createElement(SiteSyncChanges, {
+          candidate: {
+            path: food.path,
+            title: food.title,
+            kind: 'course',
+            status: 'changed',
+            changes: compareWithProduction(moved, food)!,
+            photos: 0,
+            productionDraft: false,
+          } as SyncCandidate,
+        }),
+      ),
+    );
+    expect($('dt').text()).toBe('Порядок розділів');
   });
 });
 
