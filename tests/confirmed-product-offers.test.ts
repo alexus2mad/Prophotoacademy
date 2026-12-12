@@ -95,14 +95,15 @@ describe('owner-confirmed November offers', () => {
     },
   );
 
-  it('opens the food and product photography course with the confirmed December packages', () => {
+  it('keeps the confirmed December Food packages with enrollment closed', () => {
     const food = content.programs.find((program) => program.slug === 'food-product-photography')!;
     expect(food.id).toBe('program-food');
     const offering = findOffering(content, food.id)!;
     expect(offering).toMatchObject({
       id: 'offering-food-2026-12',
       startDate: '2026-12-17',
-      availability: 'open',
+      availability: 'closed',
+      recordingsAvailable: false,
       verificationRequired: false,
     });
     expect(offering.packages.map(({ id, name, price }) => [id, name, price])).toEqual([

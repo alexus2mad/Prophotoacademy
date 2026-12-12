@@ -1,7 +1,7 @@
 import type { Program, Offering } from '../content/types';
 import type { ProgramGalleryContent, ProgramPresentation } from './types';
 import { findImage } from '../content/selectors';
-import { canEnroll, isEnrollmentClosed, startingPrice } from '../format';
+import { canEnroll, closedWithRecordings, isEnrollmentClosed, startingPrice } from '../format';
 import { kyivDate } from '../program-schedule';
 
 export function programHeroImages(program: Program, content: ProgramGalleryContent) {
@@ -36,6 +36,7 @@ export function programPresentation(
   const open = Boolean(offering && canEnroll(offering, undefined, now));
   const isCustom = ['individual', 'corporate'].includes(program.category);
   const closed = isEnrollmentClosed(offering);
+  const recordings = closed && closedWithRecordings(program, offering);
   const status = closed
     ? 'closed'
     : offering?.availability === 'archived'
@@ -46,7 +47,7 @@ export function programPresentation(
   const hasFutureStart = Boolean(offering?.startDate && offering.startDate >= kyivDate(now));
   const inquiryTitle = isCustom
     ? program.title
-    : closed && program.category === 'course'
+    : recordings
       ? 'Дізнатися про доступ до записів'
       : closed
         ? 'Повідомити про наступний набір'
@@ -55,7 +56,7 @@ export function programPresentation(
           : 'Дізнатися про найближчий набір';
   const buttonLabel = isCustom
     ? 'Обговорити програму'
-    : closed && program.category === 'course'
+    : recordings
       ? 'Дізнатися про доступ'
       : closed
         ? 'Наступний набір'

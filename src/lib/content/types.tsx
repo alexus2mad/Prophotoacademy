@@ -55,6 +55,8 @@ export type Offering = {
   // Sales eligibility after the start date; this alone does not establish delivery format.
   openAfterStart?: boolean;
   learningState?: 'recorded' | 'selfPaced' | 'ongoing';
+  // false: a closed course has no recordings to offer and reads «Набір закрито».
+  recordingsAvailable?: boolean;
   joiningOpen?: boolean;
   packages: Package[];
   sourceNotes?: string[];

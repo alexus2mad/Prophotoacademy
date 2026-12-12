@@ -200,9 +200,23 @@
   margin-top: auto;
 }
 
+/* A non-interactive status in place of the package button, for example when enrollment is closed. */
 .packages :global(.package-status) {
-  display: block;
-  padding-block: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 16px 24px;
+  border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font:
+    700 13px / 1.3 var(--font-studio-sans),
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .packages :global(.button) {

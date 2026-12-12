@@ -1072,7 +1072,8 @@
       "installmentMonths": 5,
       "format": "hybrid",
       "location": "Київ",
-      "availability": "open",
+      "availability": "closed",
+      "recordingsAvailable": false,
       "verificationRequired": false,
       "packages": [
         {

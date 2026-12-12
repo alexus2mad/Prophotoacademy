@@ -11,7 +11,13 @@ import { programPresentationContent } from '../src/lib/site-editor/program';
 import type { SitePage } from '../src/lib/site-editor/types';
 
 it('retains editable Food work and review fields and presents the sources accurately', () => {
-  const content = fixture as AcademyContent;
+  // Food enrollment is closed; the gallery checks use the open layout.
+  const content = {
+    ...(fixture as AcademyContent),
+    offerings: (fixture as AcademyContent).offerings.map((item) =>
+      item.programId === 'program-food' ? { ...item, availability: 'open' as const } : item,
+    ),
+  };
   const program = content.programs.find((p) => p.id === 'program-food')!;
   const page: SitePage = {
     path: '/' + program.slug,

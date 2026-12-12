@@ -15,7 +15,7 @@ import { orderedRegions } from '@/lib/site-editor/placements';
 import { programPresentationContent } from '@/lib/site-editor/program';
 import type { SitePage } from '@/lib/site-editor/types';
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
 const content = fixture as AcademyContent;
 const program = content.programs.find((p) => p.id === 'program-food')!;
 const page: SitePage = {

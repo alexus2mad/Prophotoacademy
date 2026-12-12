@@ -1,7 +1,7 @@
 import { acquisitionSchema } from './acquisition-schema';
 import { z } from 'zod';
 import type { AcademyContent, Offering, Package, Program } from './content/types';
-import { canEnroll, isEnrollmentClosed } from './format';
+import { canEnroll, closedWithRecordings, isEnrollmentClosed } from './format';
 import { HttpError } from './http';
 import { paymentMode } from './commerce/payment-mode';
 import { canTestEnroll } from './commerce/selectors';
@@ -109,7 +109,7 @@ export function resolvePurchase(
   if (isEnrollmentClosed(offering, pack))
     throw new HttpError(
       409,
-      program.category === 'course'
+      closedWithRecordings(program, offering)
         ? 'Продаж курсу закрито, матеріали доступні в записі. Залиште заявку, щоб дізнатися про доступ.'
         : 'Набір закрито. Залиште заявку, щоб дізнатися про наступний набір.',
     );

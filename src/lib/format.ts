@@ -39,7 +39,7 @@ export function programStatusLabel(program: Program, offering?: Offering) {
   return ['individual', 'corporate'].includes(program.category)
     ? 'За вашим запитом'
     : offering && offeringStatus(offering) === 'closed'
-      ? closedStatusLabel(program)
+      ? closedStatusLabel(program, offering)
       : availabilityLabel[offering ? offeringStatus(offering) : 'waitlist'];
 }
 export function phoneLabel(phone: string) {
@@ -48,9 +48,18 @@ export function phoneLabel(phone: string) {
 export function isEnrollmentClosed(offering?: Offering, pack?: Package) {
   return offering?.availability === 'closed' || pack?.availability === 'closed';
 }
-// A closed course stays available in recordings; other closed programs keep the plain status.
-export function closedStatusLabel(program?: Pick<Program, 'category'>) {
-  return program?.category === 'course' ? 'Доступно в записі' : availabilityLabel.closed;
+// A closed course stays available in recordings unless its offering says there are none.
+export function closedWithRecordings(
+  program?: Pick<Program, 'category'>,
+  offering?: Pick<Offering, 'recordingsAvailable'>,
+) {
+  return program?.category === 'course' && offering?.recordingsAvailable !== false;
+}
+export function closedStatusLabel(
+  program?: Pick<Program, 'category'>,
+  offering?: Pick<Offering, 'recordingsAvailable'>,
+) {
+  return closedWithRecordings(program, offering) ? 'Доступно в записі' : availabilityLabel.closed;
 }
 export function canEnroll(offering: Offering, pack?: Package, now = new Date()) {
   const today = new Intl.DateTimeFormat('en-CA', {

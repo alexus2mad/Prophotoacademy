@@ -4,7 +4,7 @@ import { InquiryButton } from '@/components/molecules/InquiryButton/InquiryButto
 import { PackageIncludes } from '@/components/molecules/PackageIncludes/PackageIncludes';
 import { EnrollmentScope } from '@/components/molecules/EnrollmentScope/EnrollmentScope';
 import { InstallmentMethods } from '@/components/molecules/InstallmentMethods/InstallmentMethods';
-import { canEnroll, isEnrollmentClosed, money } from '@/lib/format';
+import { canEnroll, closedWithRecordings, isEnrollmentClosed, money } from '@/lib/format';
 import { isProduct } from '@/lib/commerce/selectors';
 import { monthlyInstallment } from '@/lib/commerce/installments';
 import Link from 'next/link';
@@ -97,6 +97,8 @@ export function PackageCard({
         </Link>
       ) : pack.availability === 'soldOut' ? (
         <span className="package-status">Місць немає</span>
+      ) : closed && !closedWithRecordings(program, offering) ? (
+        <span className="package-status">Набір закрито</span>
       ) : (
         <InquiryButton
           programId={program.id}

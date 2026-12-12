@@ -23,15 +23,18 @@ describe('Academy main courses', () => {
     expect(programs.map((program) => program.id)).toEqual(originalIds);
   });
 
-  it('presents the food course at its own URL with its open offering and course photograph', () => {
+  it('presents the food course at its own URL with closed enrollment and its course photograph', () => {
     const program = content.programs.find((item) => item.slug === 'food-product-photography')!;
     const offering = content.offerings.find((item) => item.programId === program.id);
     const presentation = programPresentation(program, offering);
     const image = studioProgramImage(program, content.images);
 
     expect(program.id).toBe('program-food');
-    expect(presentation).toMatchObject({ open: true, price: 7900 });
-    expect(programSchedule(program, offering)).toMatchObject({ date: '2026-12-17' });
+    expect(presentation).toMatchObject({ open: false, status: 'closed', price: 7900 });
+    expect(programSchedule(program, offering)).toMatchObject({
+      date: '2026-12-17',
+      status: 'Набір закрито',
+    });
     expect(image).toEqual(content.images.find((item) => item.id === 'food-chocolate-pattern'));
     expect(studioProgramArtwork(program, content).asset).toEqual(image);
     expect(content.programs.find((item) => item.id === 'program-commercial')?.slug).toBe(

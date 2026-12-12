@@ -1,7 +1,7 @@
 import type { CheckoutRouteProps } from '@/app/types';
 import { getContent, findImage } from '@/lib/content';
 import { resolveCheckoutPurchase } from '@/lib/checkout';
-import { closedStatusLabel, isEnrollmentClosed } from '@/lib/format';
+import { closedStatusLabel, closedWithRecordings, isEnrollmentClosed } from '@/lib/format';
 import { CheckoutForm } from '@/components/organisms/CheckoutForm/CheckoutForm';
 import { CheckoutDialog } from '@/components/molecules/CheckoutDialog/CheckoutDialog';
 import { CheckoutPrice } from '@/components/molecules/CheckoutPrice/CheckoutPrice';
@@ -47,9 +47,11 @@ export async function CheckoutRoute({ searchParams, intercepted }: CheckoutRoute
         intercepted={intercepted}
       >
         <div className="container status-panel">
-          <h1 id="checkout-title">{closed ? closedStatusLabel(program) : 'Уточнімо ваш набір'}</h1>
+          <h1 id="checkout-title">
+            {closed ? closedStatusLabel(program, offering) : 'Уточнімо ваш набір'}
+          </h1>
           <p>
-            {closed && program?.category === 'course'
+            {closed && closedWithRecordings(program, offering)
               ? 'Продаж курсу закрито, матеріали доступні в записі. Залиште заявку, щоб дізнатися про доступ і наступний набір.'
               : closed
                 ? 'Продаж цього пакета тимчасово закрито. Залиште заявку, щоб дізнатися про наступний набір.'

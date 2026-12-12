@@ -1,6 +1,6 @@
 import type { Offering, Program } from './content/types';
 import type { ProgramSchedule } from './program-schedule/types';
-import { canEnroll, dateLabel, isEnrollmentClosed } from './format';
+import { canEnroll, closedWithRecordings, dateLabel, isEnrollmentClosed } from './format';
 import { offeringTimeLabel } from './program-schedule/offering-time';
 
 export function kyivDate(now = new Date()) {
@@ -40,7 +40,7 @@ export function programSchedule(
       inquirySuggested: false,
     };
 
-  if (isEnrollmentClosed(offering) && program.category === 'course')
+  if (isEnrollmentClosed(offering) && closedWithRecordings(program, offering))
     return {
       label: 'Старт потоку',
       ...(dated || { value: 'Дату не зазначено' }),

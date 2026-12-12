@@ -10,7 +10,13 @@ import { StudioCreatorPackages } from '@/components/organisms/StudioCreatorPacka
 import { StudioCreatorStory } from '@/components/organisms/StudioCreatorStory/StudioCreatorStory';
 import { foodEditorial } from '@/lib/studio-food/content';
 
-const content = fixture as AcademyContent;
+// Food enrollment is closed; these checks cover the layout for when it reopens.
+const content = {
+  ...(fixture as AcademyContent),
+  offerings: (fixture as AcademyContent).offerings.map((item) =>
+    item.programId === 'program-food' ? { ...item, availability: 'open' as const } : item,
+  ),
+};
 const program = content.programs.find((p) => p.id === 'program-food')!;
 const offering = content.offerings.find((o) => o.programId === program.id)!;
 function renderPackages(ids = offering.packages.map((pack) => pack.id), page?: SitePage) {

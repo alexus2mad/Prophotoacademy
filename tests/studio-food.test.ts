@@ -13,7 +13,13 @@ vi.mock('../src/lib/content', () => ({ getContent: vi.fn() }));
 vi.mock('../src/lib/commerce/catalog', () => ({ enrollmentOptions: vi.fn() }));
 vi.mock('next/server', () => ({ connection: vi.fn() }));
 
-const content = fixture as AcademyContent;
+// Food enrollment is closed; these checks cover the layout for when it reopens.
+const content = {
+  ...(fixture as AcademyContent),
+  offerings: (fixture as AcademyContent).offerings.map((item) =>
+    item.programId === 'program-food' ? { ...item, availability: 'open' as const } : item,
+  ),
+};
 const program = content.programs.find((item) => item.id === 'program-food')!;
 const offering = content.offerings.find((item) => item.programId === program.id)!;
 

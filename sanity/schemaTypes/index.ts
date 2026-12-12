@@ -393,6 +393,13 @@ export const schemaTypes = [
       text('location', 'Location'),
       availability,
       defineField({
+        name: 'recordingsAvailable',
+        title: 'Recordings available when closed',
+        type: 'boolean',
+        description:
+          'Turn off for a closed course that has no recordings. It then reads «Набір закрито» instead of «Доступно в записі».',
+      }),
+      defineField({
         name: 'verificationRequired',
         title: 'Block checkout until source conflicts are resolved',
         type: 'boolean',
