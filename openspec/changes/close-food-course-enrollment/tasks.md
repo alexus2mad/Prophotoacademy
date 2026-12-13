@@ -13,7 +13,7 @@
 
 - [x] 3.1 Run spec checks, architecture, typecheck, format and the full test suite
 - [x] 3.2 Check the Food page, home page, Academy list and checkout in a local build
-- [ ] 3.3 Deploy to production, then the same revision to staging; check both
+- [x] 3.3 Deploy to production, then the same revision to staging; check both
 
 ## Verification evidence
 
