@@ -8,7 +8,7 @@
 
 - [x] 2.1 Update tests; run spec checks, architecture, typecheck, format and the full suite
 - [x] 2.2 Check the Flash page, checkout and Academy list locally
-- [ ] 2.3 Deploy to production, then staging; check both
+- [x] 2.3 Deploy to production, then staging; check both
 
 ## Verification evidence
 
