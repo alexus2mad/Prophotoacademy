@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { InquiryButton } from '@/components/molecules/InquiryButton/InquiryButton';
 import { StudioAcademyProgramRow } from '@/components/molecules/StudioAcademyProgramRow/StudioAcademyProgramRow';
 import { findOffering } from '@/lib/content/selectors';
+import { findWorkshopOffer } from '@/lib/commerce/workshop-offers';
 import { academyCatalogContent } from '@/lib/site-editor/brand/academy/catalog';
 import { readField } from '@/lib/site-editor/fields';
 import type { StudioAcademyProgramsProps } from './types';
@@ -26,8 +27,10 @@ export function StudioAcademyPrograms({
       path: entry.path,
       title: readField(entry, 'landing-cover', 'title') || entry.title,
       featured: false,
-      past: false,
-    }));
+      past: findWorkshopOffer(entry.path)?.offering.availability === 'archived',
+    }))
+    // Finished editor workshops follow the active ones; the sort keeps each group's order.
+    .sort((a, b) => Number(a.past) - Number(b.past));
   if (intensive) {
     const past = findOffering({ offerings }, intensive.id)?.availability === 'archived';
     // A finished event follows the active workshops.

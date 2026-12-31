@@ -230,9 +230,22 @@ afterAll(async () => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  flash.offering.availability = archivedFlash;
+});
+// The Flash event is over; the payment tests keep using its offer as the model workshop ticket.
+const archivedFlash = flash.offering.availability;
+beforeEach(() => {
+  flash.offering.availability = 'open';
 });
 
 describe('ticket and service products', () => {
+  it('refuses both Flash tickets once the finished event is archived', async () => {
+    flash.offering.availability = archivedFlash;
+    expect(archivedFlash).toBe('archived');
+    expect((await workshopCheckout(flashPath))?.tickets.every(({ href }) => !href)).toBe(true);
+    for (const pack of flash.offering.packages)
+      expect((await submitWorkshop(workshopPayload({ packageId: pack.id }))).status).toBe(409);
+  });
   it('lists the authorized workshop ticket independently of published catalog programs and dates', async () => {
     expect(content.programs.some(({ slug }) => '/' + slug === flashPath)).toBe(false);
     expect(flash.offering.startDate).toBeUndefined();

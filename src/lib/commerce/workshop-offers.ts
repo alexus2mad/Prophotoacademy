@@ -23,7 +23,8 @@ export const workshopOffers: WorkshopOffer[] = [
       programId: 'program-flash-without-fear',
       format: 'hybrid',
       duration: '6 годин',
-      availability: 'open',
+      // The event took place on 13 December 2026; sales are closed like AI Artwork.
+      availability: 'archived',
       verificationRequired: false,
       // Prices confirmed by the owner on 24 November 2026; previous prices are display only.
       packages: [

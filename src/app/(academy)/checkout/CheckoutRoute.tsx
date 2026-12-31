@@ -16,6 +16,7 @@ import { EnrollmentScope } from '@/components/molecules/EnrollmentScope/Enrollme
 import { OfferingSummary } from '@/components/molecules/OfferingSummary/OfferingSummary';
 import { academyProgramsHref } from '@/lib/navigation/academy';
 import { workshopTicketsId } from '@/lib/site-editor/intensive';
+import { findWorkshopOfferById } from '@/lib/commerce/workshop-offers';
 
 export async function CheckoutRoute({ searchParams, intercepted }: CheckoutRouteProps) {
   const query = await searchParams;
@@ -41,21 +42,30 @@ export async function CheckoutRoute({ searchParams, intercepted }: CheckoutRoute
     const pack = offering?.packages.find((item) => item.id === query.package);
     const program = content.programs.find((item) => item.id === offering?.programId);
     const closed = isEnrollmentClosed(offering, pack);
+    const workshop = findWorkshopOfferById(query.offering ?? '');
+    // A finished event, whether a catalog program or an editor workshop.
+    const ended = (offering ?? workshop?.offering)?.availability === 'archived';
+    const closeHref = program
+      ? '/' + encodeURIComponent(program.slug)
+      : (workshop?.path ?? academyProgramsHref());
     return (
-      <CheckoutDialog
-        closeHref={program ? '/' + encodeURIComponent(program.slug) : academyProgramsHref()}
-        intercepted={intercepted}
-      >
+      <CheckoutDialog closeHref={closeHref} intercepted={intercepted}>
         <div className="container status-panel">
           <h1 id="checkout-title">
-            {closed ? closedStatusLabel(program, offering) : 'Уточнімо ваш набір'}
+            {ended
+              ? 'Продаж завершено'
+              : closed
+                ? closedStatusLabel(program, offering)
+                : 'Уточнімо ваш набір'}
           </h1>
           <p>
-            {closed && closedWithRecordings(program, offering)
-              ? 'Продаж курсу закрито, матеріали доступні в записі. Залиште заявку, щоб дізнатися про доступ і наступний набір.'
-              : closed
-                ? 'Продаж цього пакета тимчасово закрито. Залиште заявку, щоб дізнатися про наступний набір.'
-                : 'Цей пакет ще готується до запису. Команда підтвердить доступність навчальних матеріалів і деталі набору.'}
+            {ended
+              ? 'Ця подія вже відбулася. Залиште заявку, щоб дізнатися про наступну.'
+              : closed && closedWithRecordings(program, offering)
+                ? 'Продаж курсу закрито, матеріали доступні в записі. Залиште заявку, щоб дізнатися про доступ і наступний набір.'
+                : closed
+                  ? 'Продаж цього пакета тимчасово закрито. Залиште заявку, щоб дізнатися про наступний набір.'
+                  : 'Цей пакет ще готується до запису. Команда підтвердить доступність навчальних матеріалів і деталі набору.'}
           </p>
           <InquiryButton className="button">Зв’язатися з академією</InquiryButton>
         </div>

@@ -30,6 +30,10 @@ export function WorkshopCheckoutAction({
       <span className={className} aria-label={name} data-site-locked="">
         {children}
       </span>
+    ) : option?.status ? (
+      <span className={className} data-ticket-status="" data-site-locked="">
+        {option.status}
+      </span>
     ) : null;
   return (
     <Link

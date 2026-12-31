@@ -9,6 +9,8 @@ export type WorkshopTicketOption = {
   previousPrice?: string;
   /** Checkout address; empty when the ticket is not on sale. */
   href: string;
+  /** Shown in place of the purchase action, such as «Продаж завершено» after the event. */
+  status?: string;
 };
 
 export type WorkshopTicketPresentation = {

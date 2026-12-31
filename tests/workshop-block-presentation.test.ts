@@ -10,6 +10,7 @@ import type { MarketingBlockProps } from '@/components/molecules/MarketingBlock/
 import { addBlockItem, createBlock, itemFieldId } from '@/lib/site-editor/blocks';
 import { newSitePage } from '@/lib/site-editor/fields';
 import type { SiteSection } from '@/lib/site-editor/types';
+import { workshopTicket } from '@/lib/site-editor/workshop-ticket/presentation';
 
 const single = {
   id: 'two',
@@ -49,6 +50,32 @@ function render(section: SiteSection, props: Omit<MarketingBlockProps, 'section'
 }
 
 describe('workshop design sections in public pages and the working editor', () => {
+  it('shows «Продаж завершено» on the finished Flash ticket cards without checkout links', async () => {
+    const page = {
+      ...newSitePage('/flash-without-fear', 'Flash without fear', 'workshop'),
+      template: 'workshop-intensive' as const,
+      offerId: 'offering-flash-without-fear',
+    };
+    const ticket = (await workshopTicket(page))!;
+    expect(
+      ticket.options.map(({ label, price, href, status }) => [label, price, href, status]),
+    ).toEqual([
+      ['Офлайн', '3\u00a0700', '', 'Продаж завершено'],
+      ['Онлайн', '2\u00a0500', '', 'Продаж завершено'],
+    ]);
+    const $ = render(createBlock('intensive-offer'), { ticket });
+    const cards = $('article');
+    expect(cards).toHaveLength(2);
+    cards.each((_, card) => {
+      expect($(card).find('[data-ticket-status]').text()).toBe('Продаж завершено');
+      expect($(card).find('a')).toHaveLength(0);
+    });
+    expect(
+      $('strong')
+        .map((_, n) => $(n).text())
+        .get(),
+    ).toEqual(['3\u00a0700', '2\u00a0500']);
+  });
   it('renders scalar copy using stable IDs and inherits approved typography without inline editing controls on the site', () => {
     const intro = createBlock('intensive-intro');
     set(intro, 'heading', 'Досі боїшся\nстудійних');

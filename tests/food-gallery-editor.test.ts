@@ -15,7 +15,9 @@ it('retains editable Food work and review fields and presents the sources accura
   const content = {
     ...(fixture as AcademyContent),
     offerings: (fixture as AcademyContent).offerings.map((item) =>
-      item.programId === 'program-food' ? { ...item, availability: 'open' as const } : item,
+      item.programId === 'program-food'
+        ? { ...item, availability: 'open' as const, openAfterStart: true }
+        : item,
     ),
   };
   const program = content.programs.find((p) => p.id === 'program-food')!;

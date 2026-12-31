@@ -61,35 +61,39 @@ it('gives workshop and camp cards one named action, linking AI Artwork directly 
   expect(names.size).toBe(cards.length);
 });
 
-it('lists active editor workshops before the finished AI Artwork event', () => {
+it('lists active editor workshops first, then finished Flash, then AI Artwork', () => {
   const workshop = newSitePage('/flash-without-fear', 'Flash without fear', 'workshop');
   const cover = workshop.sections[0].fields;
   cover.find((field) => field.id === 'title')!.value = 'Спалахи без страху';
   cover.find((field) => field.id === 'description')!.value = 'Повний опис на сторінці воркшопу';
   const course = newSitePage('/example-course', 'Інший курс', 'course');
+  const upcoming = newSitePage('/next-workshop', 'Новий воркшоп', 'workshop');
   const $ = load(
     renderToStaticMarkup(
       createElement(StudioAcademyPrograms, {
         ...content,
-        additionalPages: [workshop, course],
+        additionalPages: [workshop, upcoming, course],
       }),
     ),
   );
   const links = $('#workshops article > a');
   expect(links.map((_, link) => $(link).attr('href')).get()).toEqual([
+    '/next-workshop',
     '/flash-without-fear',
     '/ai-artwork',
   ]);
-  const added = links.first();
+  expect(links.first().text()).toBe('Детальніше →');
+  const added = links.eq(1);
   const featured = links.last();
   expect(added.attr('class')).toBe(featured.attr('class'));
   expect(added.parent().attr('class')).toBe(featured.parent().attr('class'));
   expect(added.parent().children('h3').text()).toBe('Спалахи без страху');
   expect(added.attr('aria-label')).toContain('Спалахи без страху');
-  expect(added.text()).toBe('Детальніше →');
+  expect(added.text()).toBe('Як це було →');
+  expect(added.attr('aria-label')).toBe('Спалахи без страху: як це було');
   expect(featured.text()).toBe('Як це було →');
   expect(featured.attr('aria-label')).toBe('AI Artwork: як це було');
-  expect($('#workshops article').eq(2).find('button').text()).toBe('Як це було →');
+  expect($('#workshops article').eq(3).find('button').text()).toBe('Як це було →');
   expect($('#workshops').text()).not.toContain('Повний опис');
   expect($('#courses a[href="/example-course"]')).toHaveLength(1);
 });

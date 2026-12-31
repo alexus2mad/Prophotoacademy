@@ -15,6 +15,7 @@ const amount = (value: number) => new Intl.NumberFormat('uk-UA').format(value);
 async function ticketFor(path: string): Promise<WorkshopTicketPresentation | undefined> {
   const checkout = await workshopCheckout(path);
   if (!checkout?.tickets.length) return;
+  const ended = findWorkshopOffer(path)?.offering.availability === 'archived';
   const options: WorkshopTicketOption[] = checkout.tickets.map(({ ticket, href }) => ({
     id: ticket.id,
     label: ticket.name,
@@ -24,6 +25,7 @@ async function ticketFor(path: string): Promise<WorkshopTicketPresentation | und
     price: amount(ticket.price),
     ...(ticket.previousPrice && { previousPrice: amount(ticket.previousPrice) }),
     href: href ?? '',
+    ...(ended && { status: 'Продаж завершено' }),
   }));
   // The first ticket keeps describing single-ticket workshops.
   const [first] = options;

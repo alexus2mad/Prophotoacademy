@@ -68,6 +68,13 @@
   width: 100%;
   justify-content: center;
 }
+/* A finished event keeps its ticket card with a status instead of a purchase action. */
+.card :global(.studio-button[data-ticket-status]) {
+  border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  cursor: default;
+}
 @media (max-width: 900px) {
   .result {
     grid-template-columns: 1fr;
